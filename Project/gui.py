@@ -52,16 +52,33 @@ class Aplikacja(QWidget):
 
         self.stworz_gui()
         self.stworz_form()
+        self.stworz_przyciski()
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+
         layout.addWidget(self.stack)
+        layout.addWidget(self.button_frame)
 
         self.styluj_gui()
 
     # ==========================================================
     # GUI
     # ==========================================================
+
+    def stworz_przyciski(self):
+
+        self.button_frame = QFrame()
+        self.button_frame.setObjectName("buttonFrame")
+
+        button_layout = QHBoxLayout(self.button_frame)
+        button_layout.setContentsMargins(20, 5, 20, 10)
+        button_layout.setSpacing(10)
+        button_layout.setAlignment(Qt.AlignBottom)
+
+
+
+        pass
 
     def stworz_gui(self):
 
@@ -73,6 +90,7 @@ class Aplikacja(QWidget):
         main_layout = QVBoxLayout(page)
         main_layout.setContentsMargins(24, 20, 24, 16)
         main_layout.setSpacing(15)
+
 
         # ------------------------------------------------------
         # NAGŁÓWEK
@@ -271,7 +289,7 @@ class Aplikacja(QWidget):
         self.button_dialog = QPushButton(
             "PRZEŁĄCZ PODGLĄD"
         )
-        self.button_dialog.setEnabled(False)
+        self.button_dialog.setEnabled(True)
         self.button_dialog.clicked.connect(
             self.otworz_dialog
         )
