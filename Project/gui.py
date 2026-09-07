@@ -76,9 +76,76 @@ class Aplikacja(QWidget):
         button_layout.setSpacing(10)
         button_layout.setAlignment(Qt.AlignBottom)
 
+        # ------------------------------------------------------
+        # PRZYCISK START
+        # ------------------------------------------------------
 
+        self.button_start = QPushButton(
+            "▶   ROZPOCZNIJ ANALIZĘ"
+        )
+        self.button_start.setObjectName("startButton")
+        self.button_start.setMinimumHeight(50)
 
-        pass
+        self.button_start.clicked.connect(
+            self.uruchom_analyse
+        )
+
+        # ------------------------------------------------------
+        # STATUS
+        # ------------------------------------------------------
+
+        self.status = QLabel(
+            "●  Nie wybrano danych"
+        )
+
+        self.status.setObjectName("status")
+
+        # ------------------------------------------------------
+        # EXCEL OTWARCIE
+        # ------------------------------------------------------
+
+        self.button_open_excel = QPushButton(
+            "OTWÓRZ WYGENEROWANY EXCEL"
+        )
+        self.button_open_excel.setEnabled(False)
+        self.button_open_excel.clicked.connect(
+            self.otworz_excel
+        )
+
+        self.button_dialog = QPushButton(
+            "PRZEŁĄCZ PODGLĄD"
+        )
+        self.button_dialog.setEnabled(True)
+        self.button_dialog.clicked.connect(
+            self.otworz_dialog
+        )
+
+        # ------------------------------------------------------
+        # PARAMETRY BUTTONÓW
+        # ------------------------------------------------------
+
+        button2_frame = QFrame()
+        button2_frame.setObjectName("buttonFrame")
+
+        button2_layout = QHBoxLayout(button2_frame)
+        button2_layout.setContentsMargins(0, 0, 0, 0)
+        button2_layout.setSpacing(10)
+
+        #left_layout.addStretch()
+
+        # -------------------------
+        # DODANIE DO KONTENERA
+        # -------------------------
+
+        button2_layout.addWidget(self.button_open_excel)
+        button2_layout.addWidget(self.button_dialog)
+        #button_layout.addStretch()
+
+        button_layout.addWidget(self.button_start)
+        button_layout.addWidget(self.status)
+        button_layout.addWidget(button2_frame)
+        # button_layout.addWidget(self.button_open_excel)
+        # button_layout.addWidget(self.button_dialog)
 
     def stworz_gui(self):
 
@@ -232,81 +299,6 @@ class Aplikacja(QWidget):
 
         left_layout.addStretch()
 
-        # ------------------------------------------------------
-        # PRZYCISK START
-        # ------------------------------------------------------
-
-        self.button_start = QPushButton(
-            "▶   ROZPOCZNIJ ANALIZĘ"
-        )
-
-        self.button_start.setObjectName("startButton")
-        self.button_start.setMinimumHeight(50)
-
-        self.button_start.clicked.connect(
-            self.uruchom_analyse
-        )
-
-        left_layout.addWidget(self.button_start)
-
-        # ------------------------------------------------------
-        # STATUS
-        # ------------------------------------------------------
-
-        self.status = QLabel(
-            "●  Nie wybrano danych"
-        )
-
-        self.status.setObjectName("status")
-
-        left_layout.addWidget(self.status)
-
-        # ------------------------------------------------------
-        # PARAMETRY BUTTONÓW
-        # ------------------------------------------------------
-
-        button_frame = QFrame()
-        button_frame.setObjectName("buttonFrame")
-
-        button_layout = QHBoxLayout(button_frame)
-        button_layout.setContentsMargins(0, 0, 0, 0)
-        button_layout.setSpacing(10)
-
-        # ------------------------------------------------------
-        # EXCEL OTWARCIE
-        # ------------------------------------------------------
-
-        self.button_open_excel = QPushButton(
-            "OTWÓRZ WYGENEROWANY EXCEL"
-        )
-        self.button_open_excel.setEnabled(False)
-        self.button_open_excel.clicked.connect(
-            self.otworz_excel
-        )
-
-        left_layout.addWidget(self.button_open_excel)
-
-        self.button_dialog = QPushButton(
-            "PRZEŁĄCZ PODGLĄD"
-        )
-        self.button_dialog.setEnabled(True)
-        self.button_dialog.clicked.connect(
-            self.otworz_dialog
-        )
-        left_layout.addWidget(self.button_dialog)
-
-        #left_layout.addStretch()
-
-        # -------------------------
-        # DODANIE DO KONTENERA
-        # -------------------------
-
-        button_layout.addWidget(self.button_open_excel)
-        button_layout.addWidget(self.button_dialog)
-        #button_layout.addStretch()
-
-        left_layout.addWidget(button_frame)
-
         # ======================================================
         # PRAWY PANEL
         # ======================================================
@@ -403,70 +395,6 @@ class Aplikacja(QWidget):
 
         left_layout.addStretch()
 
-    #     # ------------------------------------------------------
-    #     # PRZYCISK START
-    #     # ------------------------------------------------------
-    #
-        # self.button_start = QPushButton(
-        #     "▶   ROZPOCZNIJ ANALIZĘ"
-        # )
-        #
-        # self.button_start.setObjectName("startButton")
-        # self.button_start.setMinimumHeight(50)
-        #
-        # self.button_start.clicked.connect(
-        #     self.uruchom_analyse
-        # )
-
-        # left_layout.addWidget(self.button_start)
-    #
-    #     # ------------------------------------------------------
-    #     # STATUS
-    #     # ------------------------------------------------------
-    #
-        # self.status = QLabel(
-        #     "●  Nie wybrano danych"
-        # )
-        #
-        # self.status.setObjectName("status")
-
-        # left_layout.addWidget(self.status)
-    #
-    #     # ------------------------------------------------------
-    #     # PARAMETRY BUTTONÓW
-    #     # ------------------------------------------------------
-    #
-    #     button_frame = QFrame()
-    #     button_frame.setObjectName("buttonFrame")
-    #
-    #     button_layout = QHBoxLayout(button_frame)
-    #     button_layout.setContentsMargins(0, 0, 0, 0)
-    #     button_layout.setSpacing(10)
-    #
-    #     # ------------------------------------------------------
-    #     # EXCEL OTWARCIE
-    #     # ------------------------------------------------------
-    #
-    #     # self.button_open_excel = QPushButton(
-    #     #     "OTWÓRZ WYGENEROWANY EXCEL"
-    #     # )
-    #     # self.button_open_excel.setEnabled(False)
-    #     # self.button_open_excel.clicked.connect(
-    #     #     self.otworz_excel
-    #     # )
-    #
-        # left_layout.addWidget(self.button_open_excel)
-    #
-    #     self.button_dialog = QPushButton(
-    #         "PRZEŁĄCZ PODGLĄD"
-    #     )
-    #     self.button_dialog.setEnabled(False)
-    #     self.button_dialog.clicked.connect(
-    #         self.otworz_dialog
-    #     )
-    #     left_layout.addWidget(self.button_dialog)
-    # #
-    #     left_layout.addStretch()
     #
     #     # -------------------------
     #     # DODANIE DO KONTENERA
@@ -516,7 +444,7 @@ class Aplikacja(QWidget):
     #
     #     main_layout.addWidget(splitter,1)
     #
-    #     self.stack.addWidget(page)
+        self.stack.addWidget(page)
 
     def styluj_gui(self):
 
