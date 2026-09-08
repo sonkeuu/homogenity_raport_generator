@@ -7,7 +7,9 @@ import sys
 import os
 import pydicom
 import numpy as np
-from zmienne import my,mx,nx,ny,ex,ey,sx,sy,wx,wy,ile,roznica,punkty,lista_roi
+from zmienne import my,mx,nx,ny,ex,ey,sx,sy,wx,wy,ile,roznica,points,lista_roi
+from image import Image
+from roi import Roi
 
 # ----------------------------------------------
 # definicje
@@ -101,7 +103,7 @@ def start_programu(katalog,nazwa_excela,r,odciete):
         a = 1
         mean_sr = []
 
-        for nazwa_roi, (x0, y0) in punkty.items():
+        for nazwa_roi, (x0, y0) in points.items():
             minimum, maximum, mean = analiza_roi(obrazb, x0, y0, r)
             ws.cell(row=r0, column=c0 + 1).value = a
             ws.cell(row=r0, column=c0 + 2).value = round(mean, 3)

@@ -28,7 +28,8 @@ from PySide6.QtWidgets import (
 # from Project.edycja import stworz_gui
 from program import start_programu
 from konsola import Konsola
-# from zmienne import lista_roi
+from zmienne import images_list
+from program_2 import start
 
 #global przelacz_gui
 przelacz_gui = 0
@@ -396,54 +397,51 @@ class Aplikacja(QWidget):
         left_layout.addStretch()
 
     #
-    #     # -------------------------
-    #     # DODANIE DO KONTENERA
-    #     # -------------------------
-    #
-    #     button_layout.addWidget(self.button_open_excel)
-    #     button_layout.addWidget(self.button_dialog)
-    #     #button_layout.addStretch()
-    #
-    #     left_layout.addWidget(button_frame)
-    #
     #     # ======================================================
     #     # PRAWY PANEL
     #     # ======================================================
-    #
-    #     right_panel = QFrame()
-    #     right_panel.setObjectName("rightPanel")
-    #
-    #     right_layout = QVBoxLayout(right_panel)
-    #     right_layout.setContentsMargins(20, 20, 20, 20)
-    #     right_layout.setAlignment(Qt.AlignTop)
-    #
-    #     console_title = QLabel("WYBRANA WARSTWA")
-    #     console_title.setObjectName("sectionTitle")
-    #
-    #     right_layout.addWidget(console_title)
-    #
-    #     # #self.konsola = QTextEdit()
-    #     # self.konsola.setReadOnly(True)
-    #     #
-    #     # self.konsola.setPlaceholderText(
-    #     #     "Komunikaty programu..."
-    #     # )
-    #
-    #     # TUTAJ ZDJĘCIE I DANE ZE ZDJĘCIA DO EDYCJI
-    #
-    #     #right_layout.addWidget(self.konsola,1)
-    #
-    #     # ------------------------------------------------------
-    #     # SPLITTER
-    #     # ------------------------------------------------------
-    #
-    #     splitter.addWidget(left_panel)
-    #     splitter.addWidget(right_panel)
-    #
-    #     splitter.setSizes([550, 450])
-    #
-    #     main_layout.addWidget(splitter,1)
-    #
+
+        right_panel = QFrame()
+        right_panel.setObjectName("rightPanel")
+
+        right_layout = QVBoxLayout(right_panel)
+        right_layout.setContentsMargins(20, 20, 20, 20)
+        right_layout.setAlignment(Qt.AlignTop)
+
+        console_title = QLabel("WYBRANA WARSTWA")
+        console_title.setObjectName("sectionTitle")
+
+        right_layout.addWidget(console_title)
+
+        layer_data = QLabel("========== MIEJSCE NA ZDJĘCIE ==========")
+        layer_data.setObjectName("layerData")
+        layer_data_m = QLabel("Lokalizacja ROI: " + "dane\n" + "Min: " + "dane\n" + "Max: " + "dane\n" + "Mean: " + "dane")
+        layer_data_m.setObjectName("layerDataM")
+
+        # #self.konsola = QTextEdit()
+        # self.konsola.setReadOnly(True)
+        #
+        # self.konsola.setPlaceholderText(
+        #     "Komunikaty programu..."
+        # )
+
+        # TUTAJ ZDJĘCIE I DANE ZE ZDJĘCIA DO EDYCJI
+
+        #right_layout.addWidget(self.konsola,1)
+        right_layout.addWidget(layer_data)
+        right_layout.addWidget(layer_data_m)
+
+        # ------------------------------------------------------
+        # SPLITTER
+        # ------------------------------------------------------
+
+        splitter.addWidget(left_panel)
+        splitter.addWidget(right_panel)
+
+        splitter.setSizes([550, 450])
+
+        main_layout.addWidget(splitter,1)
+
         self.stack.addWidget(page)
 
     def styluj_gui(self):
@@ -732,12 +730,12 @@ class Aplikacja(QWidget):
         sys.stdout = Konsola(self.konsola)
         try:
 
-            start_programu(
+            start(
                 self.katalog_dicom,
                 self.plik_wynikowy,
                 radius, odciete
             )
-            #print(lista_roi)
+            print(images_list)
 
             self.status.setText(
                 "●  Analiza zakończona"

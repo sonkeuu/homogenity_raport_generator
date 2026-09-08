@@ -1,8 +1,9 @@
 global my,mx,nx,ny,ex,ey,sx,sy,wx,wy,ile,roznica
-global punkty
+global points
 global lista_roi
 
 lista_roi = []
+images_list = []
 
 ile = 30
 roznica = 21
@@ -22,7 +23,7 @@ wy = 128
 sx = 128
 sy = my + roznica
 
-punkty = {
+points = {
     "środek": (mx, my),
     "prawo": (ex, ey),
     "dół": (sx, sy),
