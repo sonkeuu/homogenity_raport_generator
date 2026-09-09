@@ -1,6 +1,11 @@
 import os
 import pydicom
 import numpy as np
+from PySide6.QtWidgets import QWidget, QGridLayout, QFrame, QVBoxLayout, QLabel
+from PySide6.QtCore import Qt, QUrl, QSize
+from PySide6.QtWidgets import QStyle
+from PySide6.QtGui import QDesktopServices, QImage, QPixmap
+
 
 from roi import Roi
 
@@ -60,6 +65,40 @@ class Image:
         self.im_min = round(min(roi_data), 3)
         self.im_max = round(max(roi_data), 3)
         self.im_mean = round(sum(roi_data) / len(roi_data), 3)
+
+    def get_pixmap(self, size=200):
+        image = self.image
+
+        image_min = image.min()
+        image_max = image.max()
+
+        if image_max > image_min:
+            normalized = (
+                    (image - image_min) /
+                    (image_max - image_min) *
+                    255
+            ).astype(np.uint8)
+        else:
+            normalized = np.zeros_like(image, dtype=np.uint8)
+
+        height, width = normalized.shape
+
+        qimage = QImage(
+            normalized.data,
+            width,
+            height,
+            width,
+            QImage.Format_Grayscale8
+        )
+
+        pixmap = QPixmap.fromImage(qimage.copy())
+
+        return pixmap.scaled(
+            size,
+            size,
+            Qt.KeepAspectRatio,
+            Qt.SmoothTransformation
+        )
 
     @property
     def uval(self):

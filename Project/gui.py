@@ -1,11 +1,12 @@
 import sys
 import os
 
-# import numpy as np
+import pydicom
+import numpy as np
 # import pydicom
 from PySide6.QtCore import Qt, QUrl, QSize
-from PySide6.QtWidgets import QStyle
-from PySide6.QtGui import QDesktopServices, QImage
+from PySide6.QtWidgets import QStyle, QGridLayout, QScrollArea
+from PySide6.QtGui import QDesktopServices, QImage, QPixmap, QFont
 from PySide6.QtWidgets import (
     QWidget,
     QLabel,
@@ -21,24 +22,41 @@ from PySide6.QtWidgets import (
     QTextEdit,
     QStackedWidget,
 )
+from openpyxl.styles import Color
 
 # from PySide6.QtGui import QPixmap
 # from PySide6.QtWidgets import QGridLayout
 #
 # from Project.edycja import stworz_gui
-from program import start_programu
+# from program import start_programu
 from konsola import Konsola
 from zmienne import images_list
 from program_2 import start
+from utilities import show_dicom
 
 #global przelacz_gui
 przelacz_gui = 0
+
+from PySide6.QtGui import QColor, QPalette
+from PySide6.QtWidgets import QWidget
+
+
+class Color(QWidget):
+    def __init__(self, color):
+        super().__init__()
+        self.setAutoFillBackground(True)
+
+        palette = self.palette()
+        palette.setColor(QPalette.ColorRole.Window, QColor(color))
+        self.setPalette(palette)
 
 class Aplikacja(QWidget):
 
     def __init__(self):
         super().__init__()
 
+        self.image_display_layer = None
+        self.chosen_image = None
         self.katalog_dicom = ""
         self.plik_wynikowy = ""
 
@@ -50,6 +68,8 @@ class Aplikacja(QWidget):
         self.setMinimumSize(850, 550)
 
         self.stack = QStackedWidget()
+        self.layer_data_m = QLabel()
+        self.layer_data_r = QLabel()
 
         self.stworz_gui()
         self.stworz_form()
@@ -389,13 +409,25 @@ class Aplikacja(QWidget):
         # OBRAZY DO WYBORU
         # ------------------------------------------------------
 
+        # self.grid_widget = QWidget()
+        # self.grid = QGridLayout(self.grid_widget)
+        #
+        # self.grid.setSpacing(10)
+        #
+        # left_layout.addWidget(self.grid_widget)
 
-        # ------------------------------------------------------
-        # SPACER
-        # ------------------------------------------------------
+        self.grid_widget = QWidget()
+        self.grid = QGridLayout(self.grid_widget)
 
-        left_layout.addStretch()
+        self.grid.setSpacing(10)
 
+        scroll = QScrollArea()
+        scroll.setWidget(self.grid_widget)
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+
+        left_layout.addWidget(scroll)
     #
     #     # ======================================================
     #     # PRAWY PANEL
@@ -413,23 +445,51 @@ class Aplikacja(QWidget):
 
         right_layout.addWidget(console_title)
 
-        layer_data = QLabel("========== MIEJSCE NA ZDJĘCIE ==========")
-        layer_data.setObjectName("layerData")
-        layer_data_m = QLabel("Lokalizacja ROI: " + "dane\n" + "Min: " + "dane\n" + "Max: " + "dane\n" + "Mean: " + "dane")
-        layer_data_m.setObjectName("layerDataM")
+        self.layer_data_m.setObjectName("layerDataM")
+        self.layer_data_r.setObjectName("layerDataR")
 
-        # #self.konsola = QTextEdit()
-        # self.konsola.setReadOnly(True)
+        self.image_display_layer = QLabel()
+        self.image_display_layer.setAlignment(Qt.AlignCenter)
+        self.image_display_layer.setMinimumSize(300, 300)
+
+        scroll_content = QWidget()
+        scroll_layout = QVBoxLayout(scroll_content)
+
+        scroll_layout.addWidget(self.layer_data_m)
+        scroll_layout.addWidget(self.image_display_layer)
+        scroll_layout.addWidget(self.layer_data_r)
+
+        # Scroll Area
+        scroll = QScrollArea()
+        scroll.setWidget(scroll_content)
+        scroll.setWidgetResizable(True)
+
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+
+        right_layout.addWidget(scroll)
+
+        # self.layer_data_m.setObjectName("layerDataM")
+        # self.layer_data_r.setObjectName("layerDataR")
         #
-        # self.konsola.setPlaceholderText(
-        #     "Komunikaty programu..."
-        # )
+        # self.image_display_layer = QLabel()
+        # self.image_display_layer.setAlignment(Qt.AlignCenter)
+        # self.image_display_layer.setMinimumSize(300, 300)
+        #
+        # right_layout.addWidget(self.image_display_layer)
+        #
+        # right_layout.addWidget(self.layer_data_m)
+        # right_layout.addWidget(self.layer_data_r)
 
-        # TUTAJ ZDJĘCIE I DANE ZE ZDJĘCIA DO EDYCJI
-
-        #right_layout.addWidget(self.konsola,1)
-        right_layout.addWidget(layer_data)
-        right_layout.addWidget(layer_data_m)
+        # scroll = QScrollArea()
+        # scroll.setWidget(self.image_display_layer)
+        # scroll.setWidget(self.layer_data_m)
+        # scroll.setWidget(self.layer_data_r)
+        # scroll.setWidgetResizable(True)
+        # scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        # scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        #
+        # right_layout.addWidget(scroll)
 
         # ------------------------------------------------------
         # SPLITTER
@@ -586,18 +646,6 @@ class Aplikacja(QWidget):
             QUrl.fromLocalFile(self.plik_wynikowy)
         )
 
-    # def otworz_dialog(self):
-    #     if not self.plik_wynikowy:
-    #         return
-    #     if not os.path.exists(self.plik_wynikowy):
-    #         self.status.setText(
-    #             "●  Błąd: Wygenerowany plik Excel nie istnieje"
-    #         )
-    #         self.status.setStyleSheet(
-    #             "color: #607d8b; font-weight: bold;"
-    #         )
-    #         return
-    #     print("Tu będzie podgląd ROI")
 
     def otworz_dialog(self):
         if self.stack.currentIndex() == 0:
@@ -618,6 +666,58 @@ class Aplikacja(QWidget):
             self.katalog_dicom = folder
             self.input_dicom.setText(folder)
             self.sprawdz_status()
+
+    def show_image_data(self,image):
+        # text = (
+        #     f"Nazwa: {image.name}\n"
+        #     f"Numer: {image.number}\n"
+        #     f"Max: {image.im_max}\n"
+        #     f"Min: {image.im_min}\n"
+        #     f"Mean: {image.im_mean}\n"
+        #     f"U: {image.uval}\n"
+        # )
+        text = (
+            f"<b>{image.name} | [{image.number}] | Max: {image.im_max} | Min: {image.im_min}"
+            f" | Mean: {image.im_mean} | U: {image.uval}</b>"
+        )
+
+        self.layer_data_m.setText(text)
+        # print(str(image.number))
+
+    def show_rois_data(self,image):
+        text = ("")
+        for i, roi in enumerate(image.rois_list, start=1):
+            text += (
+                f"========== ROI {i} ==========\n"
+                f"Max: {roi.maximum} | Min: {roi.minimum} | Mean: {roi.mean}\n"
+            )
+
+        self.layer_data_r.setText(text)
+
+    def set_image(self,image):
+        self.chosen_image = image
+        self.show_image_data(image)
+        self.show_rois_data(image)
+        self.show_dicom(image.path)
+
+
+    def show_images(self, list_of_images):
+
+        while self.grid.count():
+            item = self.grid.takeAt(0)
+
+            if item.widget():
+                item.widget().deleteLater()
+
+        for i, image in enumerate(list_of_images):
+            button = QPushButton("IM " + str(image.number))
+            button.setFont(QFont("Arial", 12))
+            button.clicked.connect(lambda checked=False, img=image: self.set_image(img))
+
+            row = i // 3
+            column = i % 3
+
+            self.grid.addWidget(button,row,column)
 
 
     def wybierz_plik(self):
@@ -717,15 +817,9 @@ class Aplikacja(QWidget):
 
 
         self.button_start.setEnabled(False)
-        self.status.setText(
-            "●  Trwa analiza..."
-        )
-        self.status.setStyleSheet(
-            "color: #ef6c00; font-weight: bold;"
-        )
-        self.konsola.append(
-            "▶ Rozpoczynanie analizy...\n"
-        )
+        self.status.setText("●  Trwa analiza...")
+        self.status.setStyleSheet("color: #ef6c00; font-weight: bold;")
+        self.konsola.append("▶ Rozpoczynanie analizy...\n")
         stary_stdout = sys.stdout
         sys.stdout = Konsola(self.konsola)
         try:
@@ -735,44 +829,60 @@ class Aplikacja(QWidget):
                 self.plik_wynikowy,
                 radius, odciete
             )
-            print(images_list)
 
-            self.status.setText(
-                "●  Analiza zakończona"
-            )
+            self.show_images(images_list)
 
-            self.status.setStyleSheet(
-                "color: #2e7d32; font-weight: bold;"
-            )
+            if self.chosen_image is not None:
+                self.show_image_data(self.chosen_image)
+                self.show_rois_data(self.chosen_image)
 
-            self.konsola.append(
-                "✓ Analiza zakończona."
-            )
+
+            # print(images_list)
+
+            self.status.setText("●  Analiza zakończona")
+            self.status.setStyleSheet("color: #2e7d32; font-weight: bold;")
+            self.konsola.append("✓ Analiza zakończona.")
             self.button_open_excel.setEnabled(True)
             self.button_dialog.setEnabled(True)
 
         except Exception as e:
 
-            self.status.setText(
-                "●  Błąd"
-            )
-
-            self.status.setStyleSheet(
-                "color: #c62828; font-weight: bold;"
-            )
-
-            self.konsola.append(
-                f"✗ Błąd: {e}"
-            )
-
-            # QMessageBox.critical(
-            #     self,
-            #     "Błąd",
-            #     f"Wystąpił błąd podczas analizy:\n\n{e}"
-            # )
+            self.status.setText("●  Błąd")
+            self.status.setStyleSheet("color: #c62828; font-weight: bold;")
+            self.konsola.append(f"✗ Błąd: {e}")
 
         finally:
             sys.stdout = stary_stdout
             self.button_start.setEnabled(True)
             self.button_start.setEnabled(True)
+
+    def show_dicom(self, path):
+        ds = pydicom.dcmread(path)
+
+        image = ds.pixel_array
+
+        # normalizacja do 0–255
+        image = image.astype(np.float32)
+        image -= image.min()
+
+        if image.max() > 0:
+            image = image / image.max() * 255
+
+        image = image.astype(np.uint8)
+
+        image = 255 - image
+
+        height, width = image.shape
+
+        qimage = QImage(
+            image.data,
+            width,
+            height,
+            width,
+            QImage.Format_Grayscale8
+        )
+
+        pixmap = QPixmap.fromImage(qimage)
+
+        self.image_display_layer.setPixmap(pixmap)
 
