@@ -5,7 +5,7 @@ import pydicom
 import numpy as np
 # import pydicom
 from PySide6.QtCore import Qt, QUrl, QSize
-from PySide6.QtWidgets import QStyle, QGridLayout, QScrollArea
+from PySide6.QtWidgets import QStyle, QGridLayout, QScrollArea, QApplication
 from PySide6.QtGui import QDesktopServices, QImage, QPixmap, QFont
 from PySide6.QtWidgets import (
     QWidget,
@@ -32,23 +32,14 @@ from openpyxl.styles import Color
 from konsola import Konsola
 from zmienne import images_list
 from program_2 import start
-from utilities import show_dicom
+# from utilities import show_dicom
+from roi_editor import RoiEditor
 
-#global przelacz_gui
+
 przelacz_gui = 0
 
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QWidget
-
-
-class Color(QWidget):
-    def __init__(self, color):
-        super().__init__()
-        self.setAutoFillBackground(True)
-
-        palette = self.palette()
-        palette.setColor(QPalette.ColorRole.Window, QColor(color))
-        self.setPalette(palette)
 
 class Aplikacja(QWidget):
 
@@ -57,19 +48,22 @@ class Aplikacja(QWidget):
 
         self.image_display_layer = None
         self.chosen_image = None
-        self.katalog_dicom = ""
-        self.plik_wynikowy = ""
+        self.editor = None
+        # self.katalog_dicom = ""
+        # self.plik_wynikowy = ""
+
+        self.katalog_dicom = "C:/Users/agata/Downloads/obrazy/obrazy/"
+        self.plik_wynikowy = "C:/Users/agata/Downloads/obrazy/obrazy/wyniki.xlsx"
 
         self.setWindowTitle("Generator raportów")
-        self.setWindowIcon(
-            self.style().standardIcon(QStyle.SP_FileIcon)
-        )
+        self.setWindowIcon(self.style().standardIcon(QStyle.SP_FileIcon))
         self.resize(950, 600)
         self.setMinimumSize(850, 550)
 
         self.stack = QStackedWidget()
         self.layer_data_m = QLabel()
         self.layer_data_r = QLabel()
+        self.button_edit = QPushButton("Otwórz edytor")
 
         self.stworz_gui()
         self.stworz_form()
@@ -101,45 +95,29 @@ class Aplikacja(QWidget):
         # PRZYCISK START
         # ------------------------------------------------------
 
-        self.button_start = QPushButton(
-            "▶   ROZPOCZNIJ ANALIZĘ"
-        )
+        self.button_start = QPushButton("▶   ROZPOCZNIJ ANALIZĘ")
         self.button_start.setObjectName("startButton")
         self.button_start.setMinimumHeight(50)
-
-        self.button_start.clicked.connect(
-            self.uruchom_analyse
-        )
+        self.button_start.clicked.connect(self.uruchom_analyse)
 
         # ------------------------------------------------------
         # STATUS
         # ------------------------------------------------------
 
-        self.status = QLabel(
-            "●  Nie wybrano danych"
-        )
-
+        self.status = QLabel("●  Nie wybrano danych")
         self.status.setObjectName("status")
 
         # ------------------------------------------------------
         # EXCEL OTWARCIE
         # ------------------------------------------------------
 
-        self.button_open_excel = QPushButton(
-            "OTWÓRZ WYGENEROWANY EXCEL"
-        )
+        self.button_open_excel = QPushButton("OTWÓRZ WYGENEROWANY EXCEL")
         self.button_open_excel.setEnabled(False)
-        self.button_open_excel.clicked.connect(
-            self.otworz_excel
-        )
+        self.button_open_excel.clicked.connect(self.otworz_excel)
 
-        self.button_dialog = QPushButton(
-            "PRZEŁĄCZ PODGLĄD"
-        )
+        self.button_dialog = QPushButton("PRZEŁĄCZ PODGLĄD")
         self.button_dialog.setEnabled(True)
-        self.button_dialog.clicked.connect(
-            self.otworz_dialog
-        )
+        self.button_dialog.clicked.connect(self.otworz_dialog)
 
         # ------------------------------------------------------
         # PARAMETRY BUTTONÓW
@@ -147,12 +125,9 @@ class Aplikacja(QWidget):
 
         button2_frame = QFrame()
         button2_frame.setObjectName("buttonFrame")
-
         button2_layout = QHBoxLayout(button2_frame)
         button2_layout.setContentsMargins(0, 0, 0, 0)
         button2_layout.setSpacing(10)
-
-        #left_layout.addStretch()
 
         # -------------------------
         # DODANIE DO KONTENERA
@@ -170,15 +145,10 @@ class Aplikacja(QWidget):
 
     def stworz_gui(self):
 
-        # ------------------------------------------------------
-        # GŁÓWNY LAYOUT
-        # ------------------------------------------------------
-
         page = QWidget()
         main_layout = QVBoxLayout(page)
         main_layout.setContentsMargins(24, 20, 24, 16)
         main_layout.setSpacing(15)
-
 
         # ------------------------------------------------------
         # NAGŁÓWEK
@@ -211,8 +181,6 @@ class Aplikacja(QWidget):
         left_layout.setSpacing(15)
         left_layout.setAlignment(Qt.AlignTop)
 
-        # Nagłówek sekcji
-
         section_title = QLabel("DANE WEJŚCIOWE")
         section_title.setObjectName("sectionTitle")
 
@@ -225,9 +193,7 @@ class Aplikacja(QWidget):
         label_dicom = QLabel("Folder z obrazami DICOM")
 
         self.input_dicom = QLineEdit()
-        self.input_dicom.setPlaceholderText(
-            "Wybierz folder z obrazami DICOM..."
-        )
+        self.input_dicom.setPlaceholderText("Wybierz folder z obrazami DICOM...")
         self.input_dicom.setReadOnly(True)
 
         button_dicom = QPushButton("Wybierz folder")
@@ -247,9 +213,7 @@ class Aplikacja(QWidget):
         label_excel = QLabel("Miejsce zapisu pliku Excel")
 
         self.input_excel = QLineEdit()
-        self.input_excel.setPlaceholderText(
-            "Wybierz miejsce zapisu..."
-        )
+        self.input_excel.setPlaceholderText("Wybierz miejsce zapisu...")
         self.input_excel.setReadOnly(True)
 
         button_excel = QPushButton("Wybierz folder")
@@ -278,7 +242,6 @@ class Aplikacja(QWidget):
         # -------------------------
 
         radius_layout = QVBoxLayout()
-
         label_radius = QLabel("Średnica ROI [cm]")
 
         self.input_radius = QLineEdit()
@@ -294,7 +257,6 @@ class Aplikacja(QWidget):
         # -------------------------
 
         odciete_layout = QVBoxLayout()
-
         label_odciete = QLabel("Odrzucone brzegowe")
 
         self.input_odciete = QLineEdit()
@@ -311,7 +273,6 @@ class Aplikacja(QWidget):
         parameters_layout.addLayout(radius_layout)
         parameters_layout.addLayout(odciete_layout)
         parameters_layout.addStretch()
-
         left_layout.addWidget(parameters_frame)
 
         # ------------------------------------------------------
@@ -339,9 +300,7 @@ class Aplikacja(QWidget):
         self.konsola = QTextEdit()
         self.konsola.setReadOnly(True)
 
-        self.konsola.setPlaceholderText(
-            "Komunikaty programu..."
-        )
+        self.konsola.setPlaceholderText("Komunikaty programu...")
 
         right_layout.addWidget(self.konsola,1)
 
@@ -448,48 +407,43 @@ class Aplikacja(QWidget):
         self.layer_data_m.setObjectName("layerDataM")
         self.layer_data_r.setObjectName("layerDataR")
 
+        self.table_widget = QWidget()
+        self.table = QGridLayout(self.table_widget)
+        self.table.setSpacing(1)
+
         self.image_display_layer = QLabel()
-        self.image_display_layer.setAlignment(Qt.AlignCenter)
+        self.image_display_layer.setAlignment(Qt.AlignTop)
         self.image_display_layer.setMinimumSize(300, 300)
 
-        scroll_content = QWidget()
-        scroll_layout = QVBoxLayout(scroll_content)
-
-        scroll_layout.addWidget(self.layer_data_m)
-        scroll_layout.addWidget(self.image_display_layer)
-        scroll_layout.addWidget(self.layer_data_r)
-
-        # Scroll Area
-        scroll = QScrollArea()
-        scroll.setWidget(scroll_content)
-        scroll.setWidgetResizable(True)
-
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
-
-        right_layout.addWidget(scroll)
-
-        # self.layer_data_m.setObjectName("layerDataM")
-        # self.layer_data_r.setObjectName("layerDataR")
+        # scroll_content = QWidget()
+        # scroll_layout = QVBoxLayout(scroll_content)
         #
-        # self.image_display_layer = QLabel()
-        # self.image_display_layer.setAlignment(Qt.AlignCenter)
-        # self.image_display_layer.setMinimumSize(300, 300)
+        # scroll_layout.addWidget(self.layer_data_m)
+        # # scroll_layout.addWidget(self.layer_data_r)
+        # scroll_layout.addWidget(self.table_widget)
+        # # scroll_layout.addWidget(self.image_display_layer)
         #
-        # right_layout.addWidget(self.image_display_layer)
+        # self.table.setAlignment(Qt.AlignTop)
+        # self.layer_data_r.setAlignment(Qt.AlignTop)
         #
-        # right_layout.addWidget(self.layer_data_m)
-        # right_layout.addWidget(self.layer_data_r)
-
         # scroll = QScrollArea()
-        # scroll.setWidget(self.image_display_layer)
-        # scroll.setWidget(self.layer_data_m)
-        # scroll.setWidget(self.layer_data_r)
+        # scroll.setWidget(scroll_content)
         # scroll.setWidgetResizable(True)
+        #
         # scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         # scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
-        #
-        # right_layout.addWidget(scroll)
+
+        right_layout.addWidget(self.layer_data_m)
+        right_layout.addWidget(self.table_widget)
+
+        self.button_edit.setFont(QFont("Arial", 12))
+        self.button_edit.clicked.connect(lambda checked=False, : self.open_editor())
+        self.button_edit.setEnabled(False)
+
+        left_layout.addWidget(scroll)
+
+        right_layout.addStretch(stretch=1)
+        right_layout.addWidget(self.button_edit)
 
         # ------------------------------------------------------
         # SPLITTER
@@ -624,9 +578,6 @@ class Aplikacja(QWidget):
 
         """)
 
-    # ==========================================================
-    # FOLDER
-    # ==========================================================
 
     def otworz_excel(self):
 
@@ -668,41 +619,41 @@ class Aplikacja(QWidget):
             self.sprawdz_status()
 
     def show_image_data(self,image):
-        # text = (
-        #     f"Nazwa: {image.name}\n"
-        #     f"Numer: {image.number}\n"
-        #     f"Max: {image.im_max}\n"
-        #     f"Min: {image.im_min}\n"
-        #     f"Mean: {image.im_mean}\n"
-        #     f"U: {image.uval}\n"
-        # )
         text = (
-            f"<b>{image.name} | [{image.number}] | Max: {image.im_max} | Min: {image.im_min}"
-            f" | Mean: {image.im_mean} | U: {image.uval}</b>"
+            f"Numer: {image.number}\n"
+            f"Nazwa: {image.name}\n"
+            f"Max: {image.im_max}\n"
+            f"Min: {image.im_min}\n"
+            f"Mean: {image.im_mean}\n"
+            f"U: {image.uval}"
         )
 
         self.layer_data_m.setText(text)
+        return text
         # print(str(image.number))
 
     def show_rois_data(self,image):
         text = ("")
         for i, roi in enumerate(image.rois_list, start=1):
             text += (
-                f"========== ROI {i} ==========\n"
-                f"Max: {roi.maximum} | Min: {roi.minimum} | Mean: {roi.mean}\n"
+                f"ROI {i}\n"
+                f"Max: {roi.maximum}\n"
+                f"Min: {roi.minimum}\n"
+                f"Mean: {roi.mean}\n"
             )
 
         self.layer_data_r.setText(text)
+        return text
 
     def set_image(self,image):
         self.chosen_image = image
         self.show_image_data(image)
-        self.show_rois_data(image)
+        # self.show_rois_data(image)
+        self.show_table(image)
         self.show_dicom(image.path)
-
+        self.button_edit.setEnabled(True)
 
     def show_images(self, list_of_images):
-
         while self.grid.count():
             item = self.grid.takeAt(0)
 
@@ -719,6 +670,25 @@ class Aplikacja(QWidget):
 
             self.grid.addWidget(button,row,column)
 
+    def show_table(self, image):
+        while self.table.count():
+            item = self.table.takeAt(0)
+
+            if item.widget():
+                item.widget().deleteLater()
+
+        headers = ["ROI", "MIN", "MAX", "MEAN"]
+
+        for column, header in enumerate(headers):
+            label = QLabel(header)
+            label.setStyleSheet("font-weight: bold;")
+            self.table.addWidget(label, 0, column)
+
+        for row, roi in enumerate(image.rois_list, start=1):
+            self.table.addWidget(QLabel(str(roi.number)), row, 0)
+            self.table.addWidget(QLabel(str(roi.minimum)), row, 1)
+            self.table.addWidget(QLabel(str(roi.maximum)), row, 2)
+            self.table.addWidget(QLabel(str(roi.mean)), row, 3)
 
     def wybierz_plik(self):
 
@@ -737,27 +707,14 @@ class Aplikacja(QWidget):
             self.input_excel.setText(plik)
             self.sprawdz_status()
 
-
     def sprawdz_status(self):
 
-        if (
-            self.katalog_dicom
-            and self.plik_wynikowy
-        ):
-            self.status.setText(
-                "●  Gotowy"
-            )
-            self.status.setStyleSheet(
-                "color: #2e7d32; font-weight: bold;"
-            )
+        if (self.katalog_dicom and self.plik_wynikowy):
+            self.status.setText("●  Gotowy")
+            self.status.setStyleSheet("color: #2e7d32; font-weight: bold;")
         else:
-            self.status.setText(
-                "●  Nie wybrano danych"
-            )
-            self.status.setStyleSheet(
-                "color: #607d8b; font-weight: bold;"
-            )
-
+            self.status.setText("●  Nie wybrano danych")
+            self.status.setStyleSheet("color: #607d8b; font-weight: bold;")
 
     def uruchom_analyse(self):
 
@@ -815,7 +772,6 @@ class Aplikacja(QWidget):
             )
             return
 
-
         self.button_start.setEnabled(False)
         self.status.setText("●  Trwa analiza...")
         self.status.setStyleSheet("color: #ef6c00; font-weight: bold;")
@@ -823,19 +779,16 @@ class Aplikacja(QWidget):
         stary_stdout = sys.stdout
         sys.stdout = Konsola(self.konsola)
         try:
-
-            start(
-                self.katalog_dicom,
-                self.plik_wynikowy,
-                radius, odciete
-            )
+            # ==================
+            # START PROGRAMU
+            # ==================
+            start(self.katalog_dicom,self.plik_wynikowy,radius, odciete)
 
             self.show_images(images_list)
-
             if self.chosen_image is not None:
                 self.show_image_data(self.chosen_image)
-                self.show_rois_data(self.chosen_image)
-
+                # self.show_rois_data(self.chosen_image)
+                self.show_table(self.chosen_image)
 
             # print(images_list)
 
@@ -858,10 +811,8 @@ class Aplikacja(QWidget):
 
     def show_dicom(self, path):
         ds = pydicom.dcmread(path)
-
         image = ds.pixel_array
 
-        # normalizacja do 0–255
         image = image.astype(np.float32)
         image -= image.min()
 
@@ -869,20 +820,30 @@ class Aplikacja(QWidget):
             image = image / image.max() * 255
 
         image = image.astype(np.uint8)
-
         image = 255 - image
-
         height, width = image.shape
 
-        qimage = QImage(
-            image.data,
-            width,
-            height,
-            width,
-            QImage.Format_Grayscale8
-        )
+        qimage = QImage(image.data,width,height,width,QImage.Format_Grayscale8)
 
         pixmap = QPixmap.fromImage(qimage)
-
         self.image_display_layer.setPixmap(pixmap)
+        return pixmap
 
+    def open_editor(self):
+        # if self.editor is None:
+        #     self.editor = RoiEditor()
+        #     self.editor.show()
+        # else:
+        #     self.editor.close()
+        #     self.editor = None
+        self.editor = RoiEditor(
+            self,
+            self.chosen_image
+        )
+        self.editor.show()
+
+    def close_editor(self):
+        self.editor.close()
+
+    def save_editor(self):
+        self.editor.close()

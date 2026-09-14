@@ -42,7 +42,7 @@ def images_picker(catalogue,cutted):
     return picked_files
 
 
-def start(catalogue,excel_name,r,cutted):
+def start(catalogue,excel_name,r,cutted, images=None):
     page_name = "pomiary"
     reference_name = resource_path("ref.xlsx")
 
@@ -61,10 +61,6 @@ def start(catalogue,excel_name,r,cutted):
 
     picked_files = images_picker(catalogue,cutted)
 
-    ws.cell(row=r0 - 1, column=c0).value = "slice"
-    ws.cell(row=r0 - 1, column=c0 + 1).value = "ROI"
-    ws.cell(row=r0 - 1, column=c0 + 2).value = "MEAN [Bq/ml]"
-
     for number, name in enumerate(picked_files, start=1):
 
         path = os.path.join(catalogue, name)
@@ -79,6 +75,10 @@ def start(catalogue,excel_name,r,cutted):
         image.analyse_roi()
         image.calculate()
         images_list.append(image)
+
+        ws.cell(row=r0 - 1, column=c0).value = "slice"
+        ws.cell(row=r0 - 1, column=c0 + 1).value = "ROI"
+        ws.cell(row=r0 - 1, column=c0 + 2).value = "MEAN [Bq/ml]"
 
         if number == 16:
             c0 += 4

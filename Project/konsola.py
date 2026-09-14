@@ -6,6 +6,5 @@ class Konsola:
         self.widget.insertPlainText(tekst)
         self.widget.ensureCursorVisible()
 
-
     def flush(self):
         pass

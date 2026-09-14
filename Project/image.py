@@ -91,14 +91,16 @@ class Image:
             QImage.Format_Grayscale8
         )
 
-        pixmap = QPixmap.fromImage(qimage.copy())
+        return QPixmap.fromImage(qimage.copy())
 
-        return pixmap.scaled(
-            size,
-            size,
-            Qt.KeepAspectRatio,
-            Qt.SmoothTransformation
-        )
+        # pixmap = QPixmap.fromImage(qimage.copy())
+
+        # return pixmap.scaled(
+        #     size,
+        #     size,
+        #     Qt.KeepAspectRatio,
+        #     Qt.SmoothTransformation
+        # )
 
     @property
     def uval(self):
@@ -107,7 +109,3 @@ class Image:
             (self.im_max + self.im_min) * 100,
             1
         )
-
-
-
-
