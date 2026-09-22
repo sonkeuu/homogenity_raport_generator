@@ -9,7 +9,10 @@ class Roi:
         self.minimum = None
         self.maximum = None
         self.mean = None
+        self.move_x = 0
+        self.move_y = 0
         self.radius = radius
+        self.radius_reset = 5
 
     def update_measures(self,minimum,maximum,mean):
         self.minimum = minimum
@@ -33,4 +36,9 @@ class Roi:
         self.maximum = round(float(roi_data.max()), 3)
         self.mean = round(float(roi_data.mean()), 3)
 
+    def set_position(self):
+        self.x += self.move_x
+        self.y += self.move_y
 
+    def reset_position(self):
+        self.x, self.y = points[self.location]

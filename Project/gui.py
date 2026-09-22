@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QTextEdit,
     QStackedWidget,
 )
+from numpy.ma.core import empty
 from openpyxl.styles import Color
 
 # from PySide6.QtGui import QPixmap
@@ -742,7 +743,7 @@ class Aplikacja(QWidget):
             self.radius = float(
                 self.input_radius.text()
             )
-            self.radius = self.radius*10/6.4
+            # self.radius = self.radius*10/6.4
             if self.radius <= 0:
                 raise ValueError
 
@@ -783,7 +784,10 @@ class Aplikacja(QWidget):
             # ==================
             # START PROGRAMU
             # ==================
-            start(self.katalog_dicom,self.plik_wynikowy,self.radius, self.odciete)
+            if len(images_list) == 0:
+                start(self.katalog_dicom, self.plik_wynikowy, self.radius, self.odciete)
+            else:
+                start(self.katalog_dicom, self.plik_wynikowy, self.radius, self.odciete, images_list)
 
             self.show_images(images_list)
             if self.chosen_image is not None:

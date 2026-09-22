@@ -28,6 +28,9 @@ class RoiEditor(QWidget):
         self.roi_min = None
         self.roi_mean = None
 
+        self.przesuniecie_x = 0
+        self.przesuniecie_y = 0
+
         self.stack = QStackedWidget()
         main_layout = QVBoxLayout(self)
         self.layer_data_m = QLabel()
@@ -193,12 +196,12 @@ class RoiEditor(QWidget):
         # -------------------------
 
         x_layout = QVBoxLayout()
-        label_x = QLabel(f"Przesunięcie prawo-lewo")
+        label_x = QLabel(f"Przesunięcie prawo-lewo [px]")
 
         self.x_edit = QLineEdit()
 
         self.input_x = QLabel()
-        self.input_x.setText("")
+        self.input_x.setText("0")
         self.input_x.setFixedWidth(100)
 
         x_layout.addWidget(label_x)
@@ -211,12 +214,12 @@ class RoiEditor(QWidget):
         # -------------------------
 
         y_layout = QVBoxLayout()
-        label_y = QLabel(f"Przesunięcie góra-dół")
+        label_y = QLabel(f"Przesunięcie góra-dół [px]")
 
         self.y_edit = QLineEdit()
 
         self.input_y = QLabel()
-        self.input_y.setText("")
+        self.input_y.setText("0")
         self.input_y.setFixedWidth(100)
 
         y_layout.addWidget(label_y)
@@ -229,12 +232,12 @@ class RoiEditor(QWidget):
         # -------------------------
 
         radius_layout = QVBoxLayout()
-        label_radius = QLabel(f"Średnica")
+        label_radius = QLabel(f"Średnica [cm]")
 
         self.r_edit = QLineEdit()
 
         self.input_radius = QLabel()
-        self.input_radius.setText("")
+        self.input_radius.setText(str(self.app.radius))
         self.input_radius.setFixedWidth(100)
 
         radius_layout.addWidget(label_radius)
@@ -468,15 +471,19 @@ class RoiEditor(QWidget):
 
     def select_roi(self, roi):
         self.selected_roi = roi
-        x = self.image.rois_list[self.selected_roi - 1].x
-        y = self.image.rois_list[self.selected_roi - 1].y
-        r = self.image.rois_list[self.selected_roi - 1].radius
+        # x = self.image.rois_list[self.selected_roi - 1].x
+        # y = self.image.rois_list[self.selected_roi - 1].y
+        x = self.przesuniecie_x
+        y = self.przesuniecie_y
+        r = float(self.image.rois_list[self.selected_roi - 1].radius)*6.4/10
 
         x_pocz = ...
         y_pocz = ...
         x_text = x
         y_text = y
-        r_text = r*6.4/10
+        przesuniecie_x = ...
+        przesuniecie_y = ...
+        r_text = r
 
         self.input_x.setText(str(x_text))
         self.input_y.setText(str(y_text))
@@ -498,33 +505,26 @@ class RoiEditor(QWidget):
 
         roi = self.image.rois_list[self.selected_roi - 1]
         print(roi.number)
+        roi.reset_position()
 
-        x = int(self.x_edit.text())
-        y = int(self.y_edit.text())
-        print("x:" + str(x) + "y:" + str(y))
-        radius = float(self.r_edit.text())
+        self.przesuniecie_x = int(self.x_edit.text())
+        self.przesuniecie_y = int(self.y_edit.text())
+        print("x:" + str(self.przesuniecie_x) + "y:" + str(self.przesuniecie_y))
+        radius = float(self.r_edit.text())*10/6.4
         print(radius)
 
-        # roi.points = [(x, y)]
-        roi.x = x
-        roi.y = y
-        roi.radius = radius
-        # number = roi.number
+        roi.set_position()
 
-        # images_updated = images_list.copy()
-        # images_updated[image.number - 1] = self.image
-        # print(images_list)
-        # print(images_updated)
+        # roi.x += x
+        # roi.y += y
+        # roi.radius = radius
 
         start(self.app.katalog_dicom,self.app.plik_wynikowy,self.app.radius, self.app.odciete, images_list)
-        # self.image.analyse_roi()
-        # self.image.calculate()
 
         print(roi.x)
         print(roi.y)
         print(roi.radius)
 
-        # images_updated.clear()
         self.show_rois_info(self.image)
 
 

@@ -157,6 +157,7 @@ def images_picker(catalogue,cutted):
 #     print("Wyniki zostały zapisane w pliku:", excel_name)
 
 def start(catalogue, excel_name, r, cutted, images=None):
+    r *= 10 / 6.4
     page_name = "pomiary"
     reference_name = resource_path("ref.xlsx")
 
