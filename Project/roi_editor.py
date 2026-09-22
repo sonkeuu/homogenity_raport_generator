@@ -4,6 +4,9 @@ from PySide6.QtCore import Slot
 from PySide6.QtGui import Qt
 from PySide6.QtWidgets import QWidget, QStyle, QLabel, QVBoxLayout, QStackedWidget, QFrame, QSplitter, QHBoxLayout, \
     QPushButton, QLineEdit
+
+from program_2 import start
+from zmienne import images_list
 from image_editor import ImageEditor
 
 
@@ -40,6 +43,7 @@ class RoiEditor(QWidget):
         self.edit_area = QWidget()
         self.scroll_content = QWidget()
         self.scroll_layout = QVBoxLayout(self.scroll_content)
+        self.information = QLabel("UWAGA! Podstawowe położenie środka ROI to 3cm od krawędzi fantomu.")
 
         self.button_roi1 = QPushButton("ROI 1")
         self.button_roi2 = QPushButton("ROI 2")
@@ -51,6 +55,7 @@ class RoiEditor(QWidget):
         self.zoom = 1.0
         self.selected_roi = None
 
+        # print(self.app.images_list)
         self.create_editor()
         self.create_editor_style()
         self.create_buttons()
@@ -188,7 +193,7 @@ class RoiEditor(QWidget):
         # -------------------------
 
         x_layout = QVBoxLayout()
-        label_x = QLabel(f"Położenie X")
+        label_x = QLabel(f"Przesunięcie prawo-lewo")
 
         self.x_edit = QLineEdit()
 
@@ -206,7 +211,7 @@ class RoiEditor(QWidget):
         # -------------------------
 
         y_layout = QVBoxLayout()
-        label_y = QLabel(f"Położenie Y")
+        label_y = QLabel(f"Przesunięcie góra-dół")
 
         self.y_edit = QLineEdit()
 
@@ -246,7 +251,7 @@ class RoiEditor(QWidget):
         self.button_roi4.clicked.connect(lambda checked=False,: self.select_roi(4))
         self.button_roi5.clicked.connect(lambda checked=False,: self.select_roi(5))
 
-        self.button_update.clicked.connect(lambda checked=False,: self.update_roi(self.roi_number))
+        self.button_update.clicked.connect(lambda checked=False,: self.update_roi(self.image,self.roi_number))
         self.button_update.setEnabled(False)
 
         self.roi_number_display = QLabel()
@@ -258,7 +263,6 @@ class RoiEditor(QWidget):
         # self.image_display_layer2 = ImageEditor()
         # self.image_display_layer2.set_image(self.image.path)
         # self.image_display_layer2.set_image(pixmap)
-
 
         # ------------------------------------------------------
         # SPLITTER
@@ -283,6 +287,7 @@ class RoiEditor(QWidget):
         parameters_layout.addStretch()
 
         left_layout.addWidget(self.info_widget)
+        left_layout.addWidget(self.information)
         left_layout.addWidget(parameters_frame)
         left_layout.addWidget(self.button_update)
 
@@ -452,12 +457,30 @@ class RoiEditor(QWidget):
 
         self.image_display_layer.setPixmap(pixmap)
 
+    def resetuj_roi(self):
+        ...
+
+    def anuluj(self):
+        ...
+
+    def zapisz(self):
+        ...
 
     def select_roi(self, roi):
         self.selected_roi = roi
-        self.input_x.setText(str(self.image.rois_list[self.selected_roi - 1].x))
-        self.input_y.setText(str(self.image.rois_list[self.selected_roi - 1].y))
-        self.input_radius.setText(str(self.image.rois_list[self.selected_roi - 1].radius))
+        x = self.image.rois_list[self.selected_roi - 1].x
+        y = self.image.rois_list[self.selected_roi - 1].y
+        r = self.image.rois_list[self.selected_roi - 1].radius
+
+        x_pocz = ...
+        y_pocz = ...
+        x_text = x
+        y_text = y
+        r_text = r*6.4/10
+
+        self.input_x.setText(str(x_text))
+        self.input_y.setText(str(y_text))
+        self.input_radius.setText(str(r_text))
 
         self.button_update.setEnabled(True)
         # selected = self.image.rois_list[roi - 1]
@@ -469,7 +492,7 @@ class RoiEditor(QWidget):
         self.show_rois_info(self.image)
 
 
-    def update_roi(self,roi):
+    def update_roi(self,image,roi):
         if self.selected_roi is None:
             return
 
@@ -479,17 +502,29 @@ class RoiEditor(QWidget):
         x = int(self.x_edit.text())
         y = int(self.y_edit.text())
         print("x:" + str(x) + "y:" + str(y))
-        radius = int(self.r_edit.text())
+        radius = float(self.r_edit.text())
         print(radius)
 
-        roi.points = [(x, y)]
+        # roi.points = [(x, y)]
+        roi.x = x
+        roi.y = y
         roi.radius = radius
+        # number = roi.number
 
-        print(roi.points)
+        # images_updated = images_list.copy()
+        # images_updated[image.number - 1] = self.image
+        # print(images_list)
+        # print(images_updated)
+
+        start(self.app.katalog_dicom,self.app.plik_wynikowy,self.app.radius, self.app.odciete, images_list)
+        # self.image.analyse_roi()
+        # self.image.calculate()
+
+        print(roi.x)
+        print(roi.y)
         print(roi.radius)
 
-
-
+        # images_updated.clear()
         self.show_rois_info(self.image)
 
 

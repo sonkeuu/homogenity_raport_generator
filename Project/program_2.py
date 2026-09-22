@@ -7,7 +7,7 @@ import sys
 import os
 import pydicom
 import numpy as np
-from zmienne import my,mx,nx,ny,ex,ey,sx,sy,wx,wy,ile,roznica,points,lista_roi,images_list
+from zmienne import my, mx, nx, ny, ex, ey, sx, sy, wx, wy, ile, roznica, points, lista_roi, images_list
 from image import Image
 from roi import Roi
 
@@ -42,11 +42,123 @@ def images_picker(catalogue,cutted):
     return picked_files
 
 
-def start(catalogue,excel_name,r,cutted, images=None):
+# def start(catalogue,excel_name,r,cutted, images=None):
+#     page_name = "pomiary"
+#     reference_name = resource_path("ref.xlsx")
+#
+#     if not os.path.exists(reference_name):
+#         raise FileNotFoundError(
+#             f"Nie znaleziono pliku ref.xlsx:\n\n{reference_name}"
+#         )
+#
+#     wb = load_workbook(reference_name)
+#     ws = wb[page_name]
+#     # rzad = 1
+#     r0 = 5
+#     c0 = 2
+#
+#     if images is None:
+#         images_list.clear()
+#
+#     picked_files = images_picker(catalogue,cutted)
+#
+#     for number, name in enumerate(picked_files, start=1):
+#
+#         path = os.path.join(catalogue, name)
+#
+#         image = Image(
+#             path=path,
+#             number=number,
+#             points=points,
+#             radius=r
+#         )
+#         image.create_roi(points)
+#         image.analyse_roi()
+#         image.calculate()
+#         images_list.append(image)
+#
+#         if number == 16:
+#             c0 += 4
+#             r0 = 5
+#
+#             ws.cell(row=r0 - 1, column=c0).value = "slice"
+#             ws.cell(row=r0 - 1, column=c0 + 1).value = "ROI"
+#             ws.cell(row=r0 - 1, column=c0 + 2).value = "MEAN [Bq/ml]"
+#
+#         ws.cell(row=r0,column=c0).value = image.number
+#
+#         for roi in image.rois_list:
+#
+#             ws.cell(row=r0,column=c0 + 1).value = roi.number
+#             ws.cell(row=r0,column=c0 + 2).value = roi.mean
+#
+#             if image.number == 1:
+#                 ws.cell(row=r0,column=c0 - 1).value = roi.location
+#
+#             r0 += 1
+#
+#     spacing_x = images_list[0].spacing_x
+#     spacing_y = images_list[0].spacing_y
+#     pole_px = np.pi * r ** 2
+#     skala = 3 / 10
+#     pole_cm = pole_px * skala ** 2
+#
+#     c0 += 4
+#     r0 = 7
+#
+#     ws.cell(row=r0 - 1, column=c0).value = "slice"
+#     ws.cell(row=r0 - 1, column=c0 + 1).value = "ROI"
+#     ws.cell(row=r0 - 1, column=c0 + 2).value = "MEAN [Bq/ml]"
+#
+#     ws.cell(row=r0 - 1, column=c0 + 1).value = "Mean"
+#     ws.cell(row=r0 - 1, column=c0 + 2).value = "Min"
+#     ws.cell(row=r0 - 1, column=c0 + 3).value = "Max"
+#     ws.cell(row=r0 - 1, column=c0 + 4).value = "U"
+#     ws.cell(row=r0 - 3, column=c0).value = "SLICE"
+#
+#     meanMean= []
+#     meanMin = []
+#     meanMax = []
+#
+#     for image in images_list:
+#         ws.cell(row=r0,column=c0).value = image.number
+#         ws.cell(row=r0,column=c0 + 1).value = image.im_mean
+#         ws.cell(row=r0,column=c0 + 2).value = image.im_min
+#         ws.cell(row=r0,column=c0 + 3).value = image.im_max
+#         ws.cell(row=r0,column=c0 + 4).value = image.uval
+#
+#         r0 += 1
+#
+#         meanMin.append(image.im_min)
+#         meanMax.append(image.im_max)
+#         meanMean.append(image.im_mean)
+#
+#     phantomMean = round(sum(meanMean) / len(meanMean),3)
+#     phantomMin = round(min(meanMin),3)
+#     phantomMax = round(max(meanMax),3)
+#
+#     phantomU = round((phantomMax - phantomMin) /(phantomMax + phantomMin) * 100,2)
+#
+#     r0 += 6
+#
+#     ws.cell(row=r0 - 3,column=c0).value = "FANTOM"
+#     ws.cell(row=r0 - 1,column=c0 + 1).value = "Mean"
+#     ws.cell(row=r0 - 1,column=c0 + 2).value = "Min"
+#     ws.cell(row=r0 - 1,column=c0 + 3).value = "Max"
+#     ws.cell(row=r0 - 1,column=c0 + 4).value = "U"
+#     ws.cell(row=r0,column=c0 + 1).value = phantomMean
+#     ws.cell(row=r0,column=c0 + 2).value = phantomMin
+#     ws.cell(row=r0,column=c0 + 3).value = phantomMax
+#     ws.cell(row=r0,column=c0 + 4).value = phantomU
+#
+#     wb.save(excel_name)
+#
+#     print("")
+#     print("Wyniki zostały zapisane w pliku:", excel_name)
+
+def start(catalogue, excel_name, r, cutted, images=None):
     page_name = "pomiary"
     reference_name = resource_path("ref.xlsx")
-
-    images_list.clear()
 
     if not os.path.exists(reference_name):
         raise FileNotFoundError(
@@ -55,32 +167,50 @@ def start(catalogue,excel_name,r,cutted, images=None):
 
     wb = load_workbook(reference_name)
     ws = wb[page_name]
-    # rzad = 1
+
     r0 = 5
     c0 = 2
 
-    picked_files = images_picker(catalogue,cutted)
+    if images is None:
+        images_list.clear()
 
-    for number, name in enumerate(picked_files, start=1):
+        picked_files = images_picker(catalogue, cutted)
 
-        path = os.path.join(catalogue, name)
+        for number, name in enumerate(picked_files, start=1):
+            path = os.path.join(catalogue, name)
 
-        image = Image(
-            path=path,
-            number=number,
-            points=points,
-            radius=r
-        )
-        image.create_roi(points)
+            image = Image(
+                path=path,
+                number=number,
+                points=points,
+                radius=r
+            )
+
+            image.create_roi(points)
+            image.analyse_roi()
+            image.calculate()
+
+            images_list.append(image)
+
+    else:
+        print(images_list)
+
+    if not images_list:
+        print("BŁĄD: images_list jest pusta!")
+        return
+
+    for image in images_list:
         image.analyse_roi()
         image.calculate()
-        images_list.append(image)
 
-        ws.cell(row=r0 - 1, column=c0).value = "slice"
-        ws.cell(row=r0 - 1, column=c0 + 1).value = "ROI"
-        ws.cell(row=r0 - 1, column=c0 + 2).value = "MEAN [Bq/ml]"
 
-        if number == 16:
+    ws.cell(row=r0 - 1, column=c0).value = "slice"
+    ws.cell(row=r0 - 1, column=c0 + 1).value = "ROI"
+    ws.cell(row=r0 - 1, column=c0 + 2).value = "MEAN [Bq/ml]"
+
+    for image in images_list:
+
+        if image.number == 16:
             c0 += 4
             r0 = 5
 
@@ -88,20 +218,21 @@ def start(catalogue,excel_name,r,cutted, images=None):
             ws.cell(row=r0 - 1, column=c0 + 1).value = "ROI"
             ws.cell(row=r0 - 1, column=c0 + 2).value = "MEAN [Bq/ml]"
 
-        ws.cell(row=r0,column=c0).value = image.number
+        ws.cell(row=r0, column=c0).value = image.number
 
         for roi in image.rois_list:
 
-            ws.cell(row=r0,column=c0 + 1).value = roi.number
-            ws.cell(row=r0,column=c0 + 2).value = roi.mean
+            ws.cell(row=r0, column=c0 + 1).value = roi.number
+            ws.cell(row=r0, column=c0 + 2).value = roi.mean
 
             if image.number == 1:
-                ws.cell(row=r0,column=c0 - 1).value = roi.location
+                ws.cell(row=r0, column=c0 - 1).value = roi.location
 
             r0 += 1
 
     spacing_x = images_list[0].spacing_x
     spacing_y = images_list[0].spacing_y
+
     pole_px = np.pi * r ** 2
     skala = 3 / 10
     pole_cm = pole_px * skala ** 2
@@ -115,16 +246,17 @@ def start(catalogue,excel_name,r,cutted, images=None):
     ws.cell(row=r0 - 1, column=c0 + 4).value = "U"
     ws.cell(row=r0 - 3, column=c0).value = "SLICE"
 
-    meanMean= []
+    meanMean = []
     meanMin = []
     meanMax = []
 
     for image in images_list:
-        ws.cell(row=r0,column=c0).value = image.number
-        ws.cell(row=r0,column=c0 + 1).value = image.im_mean
-        ws.cell(row=r0,column=c0 + 2).value = image.im_min
-        ws.cell(row=r0,column=c0 + 3).value = image.im_max
-        ws.cell(row=r0,column=c0 + 4).value = image.uval
+
+        ws.cell(row=r0, column=c0).value = image.number
+        ws.cell(row=r0, column=c0 + 1).value = image.im_mean
+        ws.cell(row=r0, column=c0 + 2).value = image.im_min
+        ws.cell(row=r0, column=c0 + 3).value = image.im_max
+        ws.cell(row=r0, column=c0 + 4).value = image.uval
 
         r0 += 1
 
@@ -132,23 +264,24 @@ def start(catalogue,excel_name,r,cutted, images=None):
         meanMax.append(image.im_max)
         meanMean.append(image.im_mean)
 
-    phantomMean = round(sum(meanMean) / len(meanMean),3)
-    phantomMin = round(min(meanMin),3)
-    phantomMax = round(max(meanMax),3)
+    phantomMean = round(sum(meanMean) / len(meanMean), 3)
+    phantomMin = round(min(meanMin), 3)
+    phantomMax = round(max(meanMax), 3)
 
     phantomU = round((phantomMax - phantomMin) /(phantomMax + phantomMin) * 100,2)
 
     r0 += 6
 
-    ws.cell(row=r0 - 3,column=c0).value = "FANTOM"
-    ws.cell(row=r0 - 1,column=c0 + 1).value = "Mean"
-    ws.cell(row=r0 - 1,column=c0 + 2).value = "Min"
-    ws.cell(row=r0 - 1,column=c0 + 3).value = "Max"
-    ws.cell(row=r0 - 1,column=c0 + 4).value = "U"
-    ws.cell(row=r0,column=c0 + 1).value = phantomMean
-    ws.cell(row=r0,column=c0 + 2).value = phantomMin
-    ws.cell(row=r0,column=c0 + 3).value = phantomMax
-    ws.cell(row=r0,column=c0 + 4).value = phantomU
+    ws.cell(row=r0 - 3, column=c0).value = "FANTOM"
+    ws.cell(row=r0 - 1, column=c0 + 1).value = "Mean"
+    ws.cell(row=r0 - 1, column=c0 + 2).value = "Min"
+    ws.cell(row=r0 - 1, column=c0 + 3).value = "Max"
+    ws.cell(row=r0 - 1, column=c0 + 4).value = "U"
+
+    ws.cell(row=r0, column=c0 + 1).value = phantomMean
+    ws.cell(row=r0, column=c0 + 2).value = phantomMin
+    ws.cell(row=r0, column=c0 + 3).value = phantomMax
+    ws.cell(row=r0, column=c0 + 4).value = phantomU
 
     wb.save(excel_name)
 

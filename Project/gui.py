@@ -49,6 +49,7 @@ class Aplikacja(QWidget):
         self.image_display_layer = None
         self.chosen_image = None
         self.editor = None
+        # self.images_list = []
         # self.katalog_dicom = ""
         # self.plik_wynikowy = ""
 
@@ -738,11 +739,11 @@ class Aplikacja(QWidget):
             )
             return
         try:
-            radius = float(
+            self.radius = float(
                 self.input_radius.text()
             )
-            radius = radius*10/6
-            if radius <= 0:
+            self.radius = self.radius*10/6.4
+            if self.radius <= 0:
                 raise ValueError
 
         except ValueError:
@@ -756,10 +757,10 @@ class Aplikacja(QWidget):
             return
 
         try:
-            odciete = int(
+            self.odciete = int(
                 self.input_odciete.text()
             )
-            if odciete <= 0:
+            if self.odciete <= 0:
                 raise ValueError
 
         except ValueError:
@@ -782,7 +783,7 @@ class Aplikacja(QWidget):
             # ==================
             # START PROGRAMU
             # ==================
-            start(self.katalog_dicom,self.plik_wynikowy,radius, odciete)
+            start(self.katalog_dicom,self.plik_wynikowy,self.radius, self.odciete)
 
             self.show_images(images_list)
             if self.chosen_image is not None:
