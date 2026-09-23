@@ -23,6 +23,7 @@ class RoiEditor(QWidget):
         self.resize(950, 600)
         self.setMinimumSize(850, 550)
 
+        self.roi_location = None
         self.roi_number = None
         self.roi_max = None
         self.roi_min = None
@@ -36,6 +37,7 @@ class RoiEditor(QWidget):
         self.image_display_layer = QLabel()
         self.info_widget = QWidget()
         self.info = QHBoxLayout(self.info_widget)
+        self.roi_location_display = QLabel()
         self.roi_number_display = QLabel()
         self.roi_min_display = QLabel()
         self.roi_max_display = QLabel()
@@ -199,7 +201,7 @@ class RoiEditor(QWidget):
 
         self.input_x = QLabel()
         self.input_x.setText("0")
-        self.input_x.setFixedWidth(100)
+        # self.input_x.setFixedWidth(100)
 
         x_layout.addWidget(label_x)
         x_layout.setContentsMargins(0, 0, 20, 0)
@@ -217,7 +219,7 @@ class RoiEditor(QWidget):
 
         self.input_y = QLabel()
         self.input_y.setText("0")
-        self.input_y.setFixedWidth(100)
+        # self.input_y.setFixedWidth(100)
 
         y_layout.addWidget(label_y)
         y_layout.setContentsMargins(0, 0, 20, 0)
@@ -235,7 +237,7 @@ class RoiEditor(QWidget):
 
         self.input_radius = QLabel()
         self.input_radius.setText(str(self.app.radius))
-        self.input_radius.setFixedWidth(100)
+        # self.input_radius.setFixedWidth(100)
 
         radius_layout.addWidget(label_radius)
         radius_layout.addWidget(self.input_radius)
@@ -254,9 +256,16 @@ class RoiEditor(QWidget):
         self.button_update.clicked.connect(lambda checked=False,: self.update_roi(self.image,self.roi_number))
         self.button_update.setEnabled(False)
 
-        self.roi_number_display = QLabel()
+        # self.roi_number_display = QLabel()
+
+        self.roi_number_display.setText(f"<b>ROI:</b>")
+        self.roi_location_display.setText(f"<b>LOC:</b>")
+        self.roi_min_display.setText(f"<b>MIN:</b>")
+        self.roi_max_display.setText(f"<b>MAX:</b>")
+        self.roi_mean_display.setText(f"<b>MEAN:</b>")
 
         self.info.addWidget(self.roi_number_display)
+        self.info.addWidget(self.roi_location_display)
         self.info.addWidget(self.roi_max_display)
         self.info.addWidget(self.roi_min_display)
         self.info.addWidget(self.roi_mean_display)
@@ -284,7 +293,7 @@ class RoiEditor(QWidget):
         parameters_layout.addLayout(x_layout)
         parameters_layout.addLayout(y_layout)
         parameters_layout.addLayout(radius_layout)
-        parameters_layout.addStretch()
+        # parameters_layout.addStretch()
 
         left_layout.addWidget(self.info_widget)
         left_layout.addWidget(self.information)
@@ -439,11 +448,14 @@ class RoiEditor(QWidget):
     def show_rois_info(self,image):
         # print(image.rois_list[self.selected_roi-1].number)
         # print(image.rois_list[self.selected_roi-1].mean)
-        self.roi_number_display.setText(f"ROI: {image.rois_list[self.selected_roi - 1].number}")
-        self.roi_min_display.setText(f"MIN: {image.rois_list[self.selected_roi - 1].minimum}")
-        self.roi_max_display.setText(f"MAX: {image.rois_list[self.selected_roi - 1].maximum}")
-        self.roi_mean_display.setText(f"MEAN: {image.rois_list[self.selected_roi - 1].mean}")
 
+        self.roi_number_display.setText(f"<b>ROI:</b> {image.rois_list[self.selected_roi - 1].number}")
+        self.roi_location_display.setText(f"<b>LOC:</b> {image.rois_list[self.selected_roi - 1].location}")
+        self.roi_min_display.setText(f"<b>MIN:</b> {image.rois_list[self.selected_roi - 1].minimum}")
+        self.roi_max_display.setText(f"<b>MAX:</b> {image.rois_list[self.selected_roi - 1].maximum}")
+        self.roi_mean_display.setText(f"<b>MEAN:</b> {image.rois_list[self.selected_roi - 1].mean}")
+
+        self.roi_location = image.rois_list[self.selected_roi - 1].location
         self.roi_number = image.rois_list[self.selected_roi - 1].number
         self.roi_min = image.rois_list[self.selected_roi - 1].minimum
         self.roi_max = image.rois_list[self.selected_roi - 1].maximum
@@ -476,15 +488,15 @@ class RoiEditor(QWidget):
 
         x_pocz = ...
         y_pocz = ...
-        x_text = x
-        y_text = y
+        x_text = x/3.2
+        y_text = y/3.2
         przesuniecie_x = ...
         przesuniecie_y = ...
-        r_text = r
+        r_text = float(self.image.rois_list[self.selected_roi - 1].radius)*2
 
-        self.input_x.setText(str(x_text))
-        self.input_y.setText(str(y_text))
-        self.input_radius.setText(str(r_text))
+        self.input_x.setText(str(x) + " [px]    " + str(x_text) + " [cm]")
+        self.input_y.setText(str(y) + "[px]    " + str(y_text) + " [cm]")
+        self.input_radius.setText(str(r_text) + " [px]    " + str(r) + " [cm]")
 
         self.button_update.setEnabled(True)
         # selected = self.image.rois_list[roi - 1]
@@ -496,7 +508,7 @@ class RoiEditor(QWidget):
         self.show_rois_info(self.image)
 
 
-    def update_roi(self,image,roi):
+    def update_roi(self,image,rois):
         if self.selected_roi is None:
             return
 
@@ -510,7 +522,7 @@ class RoiEditor(QWidget):
         if not self.r_edit.text():
             self.r_edit.setText(str(self.app.radius))
 
-        roi.set_move(int(self.x_edit.text()), int(self.y_edit.text()))
+        roi.set_move(float(self.x_edit.text()), float(self.y_edit.text()))
         # roi.move_x = int(self.x_edit.text())
         # roi.move_y = int(self.y_edit.text())
         print("x:" + str(roi.move_x) + "y:" + str(roi.move_y))
@@ -525,6 +537,8 @@ class RoiEditor(QWidget):
         # roi.y += y
         # roi.radius = radius
         start(self.app.katalog_dicom,self.app.plik_wynikowy,self.app.radius, self.app.odciete, images_list)
+
+        self.select_roi(rois)
 
         print(roi.x)
         print(roi.y)

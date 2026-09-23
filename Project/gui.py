@@ -622,12 +622,12 @@ class Aplikacja(QWidget):
 
     def show_image_data(self,image):
         text = (
-            f"Numer: {image.number}\n"
-            f"Nazwa: {image.name}\n"
-            f"Max: {image.im_max}\n"
-            f"Min: {image.im_min}\n"
-            f"Mean: {image.im_mean}\n"
-            f"U: {image.uval}"
+            f"<b>Numer:</b> {image.number}<br>"
+            f"<b>Nazwa:</b> {image.name}<br>"
+            f"<b>Max:</b> {image.im_max}<br>"
+            f"<b>Min:</b> {image.im_min}<br>"
+            f"<b>Mean:</b> {image.im_mean}<br>"
+            f"<b>U:</b> {image.uval}"
         )
 
         self.layer_data_m.setText(text)
@@ -635,14 +635,12 @@ class Aplikacja(QWidget):
         # print(str(image.number))
 
     def show_rois_data(self,image):
-        text = ("")
+        text = ""
         for i, roi in enumerate(image.rois_list, start=1):
-            text += (
-                f"ROI {i}\n"
-                f"Max: {roi.maximum}\n"
-                f"Min: {roi.minimum}\n"
-                f"Mean: {roi.mean}\n"
-            )
+            text += f"<b>ROI:</b> {i}<br>"
+            text += f"<b>Max:</b> {roi.maximum}<br>"
+            text += f"<b>Min:</b> {roi.minimum}<br>"
+            text += f"<b>Mean:</b> {roi.mean}<br>"
 
         self.layer_data_r.setText(text)
         return text
