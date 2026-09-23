@@ -246,13 +246,13 @@ class Aplikacja(QWidget):
         radius_layout = QVBoxLayout()
         label_radius = QLabel("Średnica ROI [cm]")
 
-        self.input_radius = QLineEdit()
-        self.input_radius.setText("3")
-        self.input_radius.setFixedWidth(100)
+        self.input_diameter = QLineEdit()
+        self.input_diameter.setText("3")
+        self.input_diameter.setFixedWidth(100)
 
         radius_layout.addWidget(label_radius)
         radius_layout.setContentsMargins(0,0,20,0)
-        radius_layout.addWidget(self.input_radius)
+        radius_layout.addWidget(self.input_diameter)
 
         # -------------------------
         # ODCIĘCIE BRZEGOWE
@@ -738,11 +738,11 @@ class Aplikacja(QWidget):
             )
             return
         try:
-            self.radius = float(
-                self.input_radius.text()
+            self.diameter = float(
+                self.input_diameter.text()
             )
             # self.radius = self.radius*10/6.4
-            if self.radius <= 0:
+            if self.diameter <= 0:
                 raise ValueError
 
         except ValueError:
@@ -783,9 +783,9 @@ class Aplikacja(QWidget):
             # START PROGRAMU
             # ==================
             if len(images_list) == 0:
-                start(self.katalog_dicom, self.plik_wynikowy, self.radius, self.odciete)
+                start(self.katalog_dicom, self.plik_wynikowy, self.diameter, self.odciete)
             else:
-                start(self.katalog_dicom, self.plik_wynikowy, self.radius, self.odciete, images_list)
+                start(self.katalog_dicom, self.plik_wynikowy, self.diameter, self.odciete, images_list)
 
             self.show_images(images_list)
             if self.chosen_image is not None:

@@ -156,8 +156,10 @@ def images_picker(catalogue,cutted):
 #     print("")
 #     print("Wyniki zostały zapisane w pliku:", excel_name)
 
-def start(catalogue, excel_name, r, cutted, images=None):
-    r *= 10 / 6.4
+def start(catalogue, excel_name, diameter_cm, cutted, images=None):
+    skala = 3.2 / 10
+    diameter_px = diameter_cm / skala
+    radius_px = diameter_px/2
     page_name = "pomiary"
     reference_name = resource_path("ref.xlsx")
 
@@ -184,7 +186,7 @@ def start(catalogue, excel_name, r, cutted, images=None):
                 path=path,
                 number=number,
                 points=points,
-                radius=r
+                diameter=diameter_px
             )
 
             image.create_roi(points)
@@ -234,8 +236,7 @@ def start(catalogue, excel_name, r, cutted, images=None):
     spacing_x = images_list[0].spacing_x
     spacing_y = images_list[0].spacing_y
 
-    pole_px = np.pi * r ** 2
-    skala = 3 / 10
+    pole_px = np.pi * radius_px ** 2
     pole_cm = pole_px * skala ** 2
 
     c0 += 4

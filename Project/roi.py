@@ -2,7 +2,7 @@ from zmienne import points
 
 # klasa pojedynczego okregu ROI
 class Roi:
-    def __init__(self, number,location, points, radius):
+    def __init__(self, number,location, points, diameter):
         self.number = number
         self.location = location
         self.x, self.y = points[location]
@@ -11,8 +11,9 @@ class Roi:
         self.mean = None
         self.move_x = 0
         self.move_y = 0
-        self.radius = radius
-        self.radius_reset = 5
+        self.diameter = diameter
+        self.radius = self.diameter / 2
+        self.diameter_reset = 5
 
     def update_measures(self,minimum,maximum,mean):
         self.minimum = minimum
@@ -36,10 +37,10 @@ class Roi:
         self.maximum = round(float(roi_data.max()), 3)
         self.mean = round(float(roi_data.mean()), 3)
 
-    def set_position(self, radius):
+    def set_position(self, diameter):
         self.x += self.move_x
         self.y += self.move_y
-        self.radius = radius
+        self.diameter = diameter
 
     def reset_position(self):
         self.x, self.y = points[self.location]

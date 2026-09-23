@@ -142,13 +142,13 @@ def stworz_gui(self):
 
     label_radius = QLabel("Promień")
 
-    self.input_radius = QLineEdit()
-    self.input_radius.setText("5")
-    self.input_radius.setFixedWidth(100)
+    self.input_diameter = QLineEdit()
+    self.input_diameter.setText("5")
+    self.input_diameter.setFixedWidth(100)
 
     radius_layout.addWidget(label_radius)
     radius_layout.setContentsMargins(0,0,20,0)
-    radius_layout.addWidget(self.input_radius)
+    radius_layout.addWidget(self.input_diameter)
 
     # -------------------------
     # ODCIĘCIE BRZEGOWE

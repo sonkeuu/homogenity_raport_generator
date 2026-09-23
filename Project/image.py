@@ -11,13 +11,14 @@ from roi import Roi
 
 # klasa zdjęcia, gdzie na każdym jest po 5 ROI
 class Image:
-    def __init__(self,path,number,points,radius):
+    def __init__(self, path, number, points, diameter):
         self.rois_list = []
 
         self.path = path
         self.name = os.path.basename(path)
         self.number = number
-        self.radius = radius
+        self.diameter = diameter
+        self.radius = self.diameter/2
 
         self.spacing_x = None
         self.spacing_y = None
@@ -50,7 +51,7 @@ class Image:
                 number=number,
                 location=location,
                 points=points,
-                radius=self.radius
+                diameter=self.diameter
             )
 
             self.rois_list.append(roi)

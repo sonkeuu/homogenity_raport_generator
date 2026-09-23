@@ -15,7 +15,7 @@ class RoiEditor(QWidget):
         super().__init__()
         self.x_edit = None
         self.y_edit = None
-        self.r_edit = None
+        self.d_edit = None
         self.app = app
         self.image = image
         self.setWindowTitle("Edytor ROI")
@@ -233,15 +233,15 @@ class RoiEditor(QWidget):
         radius_layout = QVBoxLayout()
         label_radius = QLabel(f"Średnica [cm]")
 
-        self.r_edit = QLineEdit()
+        self.d_edit = QLineEdit()
 
-        self.input_radius = QLabel()
-        self.input_radius.setText(str(self.app.radius))
+        self.input_diameter = QLabel()
+        self.input_diameter.setText(str(self.app.diameter))
         # self.input_radius.setFixedWidth(100)
 
         radius_layout.addWidget(label_radius)
-        radius_layout.addWidget(self.input_radius)
-        radius_layout.addWidget(self.r_edit)
+        radius_layout.addWidget(self.input_diameter)
+        radius_layout.addWidget(self.d_edit)
 
         # ------------------------------------------------------
         # SINGLE ROI INFORMATION TABLE
@@ -484,7 +484,7 @@ class RoiEditor(QWidget):
         # y = self.image.rois_list[self.selected_roi - 1].y
         x = self.image.rois_list[self.selected_roi - 1].move_x
         y = self.image.rois_list[self.selected_roi - 1].move_y
-        r = float(self.image.rois_list[self.selected_roi - 1].radius)*6.4/10
+        d = float(self.image.rois_list[self.selected_roi - 1].diameter) * 3.2 / 10
 
         x_pocz = ...
         y_pocz = ...
@@ -492,11 +492,11 @@ class RoiEditor(QWidget):
         y_text = y/3.2
         przesuniecie_x = ...
         przesuniecie_y = ...
-        r_text = float(self.image.rois_list[self.selected_roi - 1].radius)*2
+        r_text = float(self.image.rois_list[self.selected_roi - 1].diameter) * 2
 
         self.input_x.setText(str(x) + " [px]    " + str(x_text) + " [cm]")
         self.input_y.setText(str(y) + "[px]    " + str(y_text) + " [cm]")
-        self.input_radius.setText(str(r_text) + " [px]    " + str(r) + " [cm]")
+        self.input_diameter.setText(str(r_text) + " [px]    " + str(d) + " [cm]")
 
         self.button_update.setEnabled(True)
         # selected = self.image.rois_list[roi - 1]
@@ -519,30 +519,30 @@ class RoiEditor(QWidget):
             self.x_edit.setText("0")
         if not self.y_edit.text():
             self.y_edit.setText("0")
-        if not self.r_edit.text():
-            self.r_edit.setText(str(self.app.radius))
+        if not self.d_edit.text():
+            self.d_edit.setText(str(self.app.diameter))
 
         roi.set_move(float(self.x_edit.text()), float(self.y_edit.text()))
         # roi.move_x = int(self.x_edit.text())
         # roi.move_y = int(self.y_edit.text())
         print("x:" + str(roi.move_x) + "y:" + str(roi.move_y))
-        radius = float(self.r_edit.text())*10/6.4
-        print(radius)
+        diameter = float(self.d_edit.text()) * 10 / 3.2
+        print(diameter)
         print(roi.move_x)
         print(roi.move_y)
 
 
-        roi.set_position(radius)
+        roi.set_position(diameter)
         # roi.x += x
         # roi.y += y
         # roi.radius = radius
-        start(self.app.katalog_dicom,self.app.plik_wynikowy,self.app.radius, self.app.odciete, images_list)
+        start(self.app.katalog_dicom, self.app.plik_wynikowy, self.app.diameter, self.app.odciete, images_list)
 
         self.select_roi(rois)
 
         print(roi.x)
         print(roi.y)
-        print(roi.radius)
+        print(roi.diameter)
 
         self.show_rois_info(self.image)
 
