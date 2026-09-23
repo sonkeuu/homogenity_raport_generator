@@ -36,9 +36,14 @@ class Roi:
         self.maximum = round(float(roi_data.max()), 3)
         self.mean = round(float(roi_data.mean()), 3)
 
-    def set_position(self):
+    def set_position(self, radius):
         self.x += self.move_x
         self.y += self.move_y
+        self.radius = radius
 
     def reset_position(self):
         self.x, self.y = points[self.location]
+
+    def set_move(self, movex, movey):
+        self.move_x = movex
+        self.move_y = movey

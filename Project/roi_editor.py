@@ -28,9 +28,6 @@ class RoiEditor(QWidget):
         self.roi_min = None
         self.roi_mean = None
 
-        self.przesuniecie_x = 0
-        self.przesuniecie_y = 0
-
         self.stack = QStackedWidget()
         main_layout = QVBoxLayout(self)
         self.layer_data_m = QLabel()
@@ -473,8 +470,8 @@ class RoiEditor(QWidget):
         self.selected_roi = roi
         # x = self.image.rois_list[self.selected_roi - 1].x
         # y = self.image.rois_list[self.selected_roi - 1].y
-        x = self.przesuniecie_x
-        y = self.przesuniecie_y
+        x = self.image.rois_list[self.selected_roi - 1].move_x
+        y = self.image.rois_list[self.selected_roi - 1].move_y
         r = float(self.image.rois_list[self.selected_roi - 1].radius)*6.4/10
 
         x_pocz = ...
@@ -506,19 +503,27 @@ class RoiEditor(QWidget):
         roi = self.image.rois_list[self.selected_roi - 1]
         print(roi.number)
         roi.reset_position()
+        if not self.x_edit.text():
+            self.x_edit.setText("0")
+        if not self.y_edit.text():
+            self.y_edit.setText("0")
+        if not self.r_edit.text():
+            self.r_edit.setText(str(self.app.radius))
 
-        self.przesuniecie_x = int(self.x_edit.text())
-        self.przesuniecie_y = int(self.y_edit.text())
-        print("x:" + str(self.przesuniecie_x) + "y:" + str(self.przesuniecie_y))
+        roi.set_move(int(self.x_edit.text()), int(self.y_edit.text()))
+        # roi.move_x = int(self.x_edit.text())
+        # roi.move_y = int(self.y_edit.text())
+        print("x:" + str(roi.move_x) + "y:" + str(roi.move_y))
         radius = float(self.r_edit.text())*10/6.4
         print(radius)
+        print(roi.move_x)
+        print(roi.move_y)
 
-        roi.set_position()
 
+        roi.set_position(radius)
         # roi.x += x
         # roi.y += y
         # roi.radius = radius
-
         start(self.app.katalog_dicom,self.app.plik_wynikowy,self.app.radius, self.app.odciete, images_list)
 
         print(roi.x)
