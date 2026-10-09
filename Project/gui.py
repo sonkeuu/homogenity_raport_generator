@@ -31,16 +31,16 @@ from openpyxl.styles import Color
 # from Project.edycja import stworz_gui
 # from program import start_programu
 from konsola import Konsola
-from zmienne import images_list
+from zmienne import images_list, images_list_return, lista_roi
 from program_2 import start
 # from utilities import show_dicom
 from roi_editor import RoiEditor
-
 
 przelacz_gui = 0
 
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QWidget
+
 
 class Aplikacja(QWidget):
 
@@ -66,6 +66,9 @@ class Aplikacja(QWidget):
         self.layer_data_m = QLabel()
         self.layer_data_r = QLabel()
         self.button_edit = QPushButton("Otwórz edytor")
+        self.button_reset = QPushButton("Resetuj warstwy")
+        # self.images_list_return = []
+        self.one = 0
 
         self.stworz_gui()
         self.stworz_form()
@@ -442,10 +445,15 @@ class Aplikacja(QWidget):
         self.button_edit.clicked.connect(lambda checked=False, : self.open_editor())
         self.button_edit.setEnabled(False)
 
+        self.button_reset.setFont(QFont("Arial", 12))
+        self.button_reset.clicked.connect(lambda checked=False, : self.reset_images())
+        self.button_reset.setEnabled(False)
+
         left_layout.addWidget(scroll)
 
         right_layout.addStretch(stretch=1)
         right_layout.addWidget(self.button_edit)
+        right_layout.addWidget(self.button_reset)
 
         # ------------------------------------------------------
         # SPLITTER
@@ -602,8 +610,12 @@ class Aplikacja(QWidget):
 
     def otworz_dialog(self):
         if self.stack.currentIndex() == 0:
+            self.one = 1
+            print(self.one)
             self.stack.setCurrentIndex(1)
         else:
+            self.one = 0
+            print(self.one)
             self.stack.setCurrentIndex(0)
 
 
@@ -619,6 +631,7 @@ class Aplikacja(QWidget):
             self.katalog_dicom = folder
             self.input_dicom.setText(folder)
             self.sprawdz_status()
+
 
     def show_image_data(self,image):
         text = (
@@ -652,6 +665,7 @@ class Aplikacja(QWidget):
         self.show_table(image)
         self.show_dicom(image.path)
         self.button_edit.setEnabled(True)
+        self.button_reset.setEnabled(True)
 
     def show_images(self, list_of_images):
         while self.grid.count():
@@ -738,11 +752,11 @@ class Aplikacja(QWidget):
             )
             return
         try:
-            self.diameter = float(
+            self.diameter_cm = float(
                 self.input_diameter.text()
             )
             # self.radius = self.radius*10/6.4
-            if self.diameter <= 0:
+            if self.diameter_cm <= 0:
                 raise ValueError
 
         except ValueError:
@@ -779,13 +793,18 @@ class Aplikacja(QWidget):
         stary_stdout = sys.stdout
         sys.stdout = Konsola(self.konsola)
         try:
+
             # ==================
             # START PROGRAMU
             # ==================
-            if len(images_list) == 0:
-                start(self.katalog_dicom, self.plik_wynikowy, self.diameter, self.odciete)
+
+            if len(images_list) == 0 or self.one == 0:
+                print("pusta lista")
+                start(self.katalog_dicom, self.plik_wynikowy, self.diameter_cm, self.odciete)
+                # images_list_return.extend(images_list)
             else:
-                start(self.katalog_dicom, self.plik_wynikowy, self.diameter, self.odciete, images_list)
+                print("pełna lista")
+                start(self.katalog_dicom, self.plik_wynikowy, self.diameter_cm, self.odciete, images_list)
 
             self.show_images(images_list)
             if self.chosen_image is not None:
@@ -850,3 +869,11 @@ class Aplikacja(QWidget):
 
     def save_editor(self):
         self.editor.close()
+
+    def reset_images(self):
+        print("zresetowane")
+        images_list.clear()
+        lista_roi.clear()
+        self.uruchom_analyse()
+        # start(self.katalog_dicom, self.plik_wynikowy, self.diameter_cm, self.odciete)
+        # images_list.extend(images_list_return)

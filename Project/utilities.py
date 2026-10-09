@@ -1,17 +1,18 @@
 import pydicom
-from PySide6.QtWidgets import QWidget, QGridLayout, QFrame, QVBoxLayout, QLabel, QPushButton
-from PySide6.QtCore import Qt, QUrl, QSize
-from PySide6.QtWidgets import QStyle
-from PySide6.QtGui import QDesktopServices, QImage, QPixmap
-from image import Image
+# from PySide6.QtWidgets import QWidget, QGridLayout, QFrame, QVBoxLayout, QLabel, QPushButton
+# from PySide6.QtCore import Qt, QUrl, QSize
+# from PySide6.QtWidgets import QStyle
+from PySide6.QtGui import QImage, QPixmap
+# from image import Image
 import numpy as np
+# from zmienne import images_list
+
 
 def show_dicom(self, path):
     ds = pydicom.dcmread(path)
 
     image = ds.pixel_array
 
-    # normalizacja do 0–255
     image = image.astype(np.float32)
     image -= image.min()
 

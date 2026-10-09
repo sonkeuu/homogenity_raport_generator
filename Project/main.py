@@ -8,9 +8,5 @@ app = QApplication(sys.argv)
 
 window = Aplikacja()
 window.show()
-#
-# app = QApplication(sys.argv)
-# window = RoiEditor()
-# window.show()
 
 sys.exit(app.exec())

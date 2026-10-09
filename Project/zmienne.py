@@ -1,9 +1,11 @@
 global my,mx,nx,ny,ex,ey,sx,sy,wx,wy,ile,roznica
 global points
-global lista_roi
+# global lista_roi
+# global images_list, images_list_return
 
 lista_roi = []
 images_list = []
+images_list_return = []
 
 ile = 30
 roznica = 21

@@ -5,11 +5,11 @@ import sys
 # import shutil
 # import pylibjpeg
 import os
-import pydicom
+# import pydicom
 import numpy as np
 from zmienne import my, mx, nx, ny, ex, ey, sx, sy, wx, wy, ile, roznica, points, lista_roi, images_list
 from image import Image
-from roi import Roi
+# from roi import Roi
 
 def resource_path(relative_path):
     if hasattr(sys, "_MEIPASS"):
@@ -157,8 +157,8 @@ def images_picker(catalogue,cutted):
 #     print("Wyniki zostały zapisane w pliku:", excel_name)
 
 def start(catalogue, excel_name, diameter_cm, cutted, images=None):
-    skala = 3.2 / 10
-    diameter_px = diameter_cm / skala
+    skala = 3.2
+    diameter_px = diameter_cm * skala
     radius_px = diameter_px/2
     page_name = "pomiary"
     reference_name = resource_path("ref.xlsx")
@@ -175,6 +175,7 @@ def start(catalogue, excel_name, diameter_cm, cutted, images=None):
     c0 = 2
 
     if images is None:
+        print("images is none")
         images_list.clear()
 
         picked_files = images_picker(catalogue, cutted)
@@ -186,7 +187,7 @@ def start(catalogue, excel_name, diameter_cm, cutted, images=None):
                 path=path,
                 number=number,
                 points=points,
-                diameter=diameter_px
+                diameter_cm=diameter_cm
             )
 
             image.create_roi(points)
@@ -195,23 +196,27 @@ def start(catalogue, excel_name, diameter_cm, cutted, images=None):
 
             images_list.append(image)
 
+        images_to_process = images_list.copy()
+
     else:
-        print(images_list)
+        print("images is NOT none")
 
-    if not images_list:
-        print("BŁĄD: images_list jest pusta!")
+        for image in images:
+            print(image.rois_list[2].diameter_cm)
+            image.analyse_roi()
+            image.calculate()
+
+        images_to_process = images.copy()
+
+    if not images_to_process:
+        print("BŁĄD: lista images jest pusta!")
         return
-
-    for image in images_list:
-        image.analyse_roi()
-        image.calculate()
-
 
     ws.cell(row=r0 - 1, column=c0).value = "slice"
     ws.cell(row=r0 - 1, column=c0 + 1).value = "ROI"
     ws.cell(row=r0 - 1, column=c0 + 2).value = "MEAN [Bq/ml]"
 
-    for image in images_list:
+    for image in images_to_process:
 
         if image.number == 16:
             c0 += 4
@@ -233,11 +238,11 @@ def start(catalogue, excel_name, diameter_cm, cutted, images=None):
 
             r0 += 1
 
-    spacing_x = images_list[0].spacing_x
-    spacing_y = images_list[0].spacing_y
+    spacing_x = images_to_process[0].spacing_x
+    spacing_y = images_to_process[0].spacing_y
 
-    pole_px = np.pi * radius_px ** 2
-    pole_cm = pole_px * skala ** 2
+    pole_px = np.pi * (radius_px ** 2)
+    pole_cm = pole_px / (skala ** 2)
 
     c0 += 4
     r0 = 7
@@ -252,7 +257,7 @@ def start(catalogue, excel_name, diameter_cm, cutted, images=None):
     meanMin = []
     meanMax = []
 
-    for image in images_list:
+    for image in images_to_process:
 
         ws.cell(row=r0, column=c0).value = image.number
         ws.cell(row=r0, column=c0 + 1).value = image.im_mean
@@ -286,6 +291,9 @@ def start(catalogue, excel_name, diameter_cm, cutted, images=None):
     ws.cell(row=r0, column=c0 + 4).value = phantomU
 
     wb.save(excel_name)
+
+    # images_list.clear()
+    # images_list.extend(images_to_process)
 
     print("")
     print("Wyniki zostały zapisane w pliku:", excel_name)

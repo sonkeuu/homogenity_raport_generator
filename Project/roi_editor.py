@@ -120,7 +120,7 @@ class RoiEditor(QWidget):
         # -------------------------
 
         # button_layout.addWidget(self.info_widget)
-        button2_layout.addWidget(self.button_save)
+        # button2_layout.addWidget(self.button_save)
         button2_layout.addWidget(self.button_cancel)
         #button_layout.addStretch()
 
@@ -236,7 +236,7 @@ class RoiEditor(QWidget):
         self.d_edit = QLineEdit()
 
         self.input_diameter = QLabel()
-        self.input_diameter.setText(str(self.app.diameter))
+        self.input_diameter.setText(str(self.app.diameter_cm))
         # self.input_radius.setFixedWidth(100)
 
         radius_layout.addWidget(label_radius)
@@ -299,7 +299,6 @@ class RoiEditor(QWidget):
         left_layout.addWidget(self.information)
         left_layout.addWidget(parameters_frame)
         left_layout.addWidget(self.button_update)
-
 
         right_layout.addWidget(section_title)
         right_layout.addWidget(self.layer_data_m)
@@ -479,39 +478,35 @@ class RoiEditor(QWidget):
         ...
 
     def select_roi(self, roi):
+        skala = 3.2
         self.selected_roi = roi
         # x = self.image.rois_list[self.selected_roi - 1].x
         # y = self.image.rois_list[self.selected_roi - 1].y
-        x = self.image.rois_list[self.selected_roi - 1].move_x
-        y = self.image.rois_list[self.selected_roi - 1].move_y
-        d = float(self.image.rois_list[self.selected_roi - 1].diameter) * 3.2 / 10
+        selected = self.image.rois_list[self.selected_roi - 1]
+        x_px = selected.move_x
+        y_px = selected.move_y
 
-        x_pocz = ...
-        y_pocz = ...
-        x_text = x/3.2
-        y_text = y/3.2
-        przesuniecie_x = ...
-        przesuniecie_y = ...
-        r_text = float(self.image.rois_list[self.selected_roi - 1].diameter) * 2
+        diameter_cm = round(float(selected.diameter_cm), 2)
+        diameter_px = round(diameter_cm * skala,2)
 
-        self.input_x.setText(str(x) + " [px]    " + str(x_text) + " [cm]")
-        self.input_y.setText(str(y) + "[px]    " + str(y_text) + " [cm]")
-        self.input_diameter.setText(str(r_text) + " [px]    " + str(d) + " [cm]")
+        x_cm = round(x_px / skala,2)
+        y_cm = round(y_px / skala,2)
+        # d_text = d/3.2
+
+        self.input_x.setText(str(x_px) + " [px]    " + str(x_cm) + " [cm]")
+        self.input_y.setText(str(y_px) + "[px]    " + str(y_cm) + " [cm]")
+        self.input_diameter.setText(str(diameter_px) + " [px]    " + str(diameter_cm) + " [cm]")
 
         self.button_update.setEnabled(True)
-        # selected = self.image.rois_list[roi - 1]
-        # self.roi_number_display.setText(f"ROI: {selected.number}")
-        # self.x_edit = selected.points[0][0]
-        # self.y_edit.setText(str(selected.points[0][1]))
-        # self.r_edit.setText(str(selected.radius))
-
         self.show_rois_info(self.image)
+        print(selected.diameter_cm)
 
 
     def update_roi(self,image,rois):
         if self.selected_roi is None:
             return
 
+        skala = 3.2
         roi = self.image.rois_list[self.selected_roi - 1]
         print(roi.number)
         roi.reset_position()
@@ -520,29 +515,28 @@ class RoiEditor(QWidget):
         if not self.y_edit.text():
             self.y_edit.setText("0")
         if not self.d_edit.text():
-            self.d_edit.setText(str(self.app.diameter))
+            self.d_edit.setText(str(self.app.diameter_cm))
 
         roi.set_move(float(self.x_edit.text()), float(self.y_edit.text()))
         # roi.move_x = int(self.x_edit.text())
         # roi.move_y = int(self.y_edit.text())
         print("x:" + str(roi.move_x) + "y:" + str(roi.move_y))
-        diameter = float(self.d_edit.text()) * 10 / 3.2
-        print(diameter)
+        diameter_cm = float(self.d_edit.text())
+        print(diameter_cm)
         print(roi.move_x)
         print(roi.move_y)
 
-
-        roi.set_position(diameter)
+        roi.set_position(diameter_cm)
         # roi.x += x
         # roi.y += y
         # roi.radius = radius
-        start(self.app.katalog_dicom, self.app.plik_wynikowy, self.app.diameter, self.app.odciete, images_list)
-
+        start(self.app.katalog_dicom, self.app.plik_wynikowy, self.app.diameter_cm, self.app.odciete, images_list)
+        # self.app.uruchom_analyse()
         self.select_roi(rois)
 
         print(roi.x)
         print(roi.y)
-        print(roi.diameter)
+        print(roi.diameter_cm)
 
         self.show_rois_info(self.image)
 
